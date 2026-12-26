@@ -1,0 +1,3271 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>코니의 약속정하기</title>
+<style>
+  :root{
+    --ink:#23252B; --sub:#7C818A; --line:#ECE9E4; --soft:#FAF8F5;
+    --accent:#EE7A3C; --accent-soft:#FFEEDF; --accent-ink:#C25718;
+    --green:#16A36A; --green-soft:#E3F6EE; --green-ink:#0E7C50;
+    --amber:#E39A1C; --amber-soft:#FFF3DA; --amber-ink:#A96C05;
+    --gray:#A1A6AE; --gray-soft:#F0F1F3;
+    --gold-soft:#FFF4D6;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%}
+  [hidden]{display:none !important}
+  body{
+    margin:0;overflow:hidden;
+    font-family:"Pretendard","Apple SD Gothic Neo","Noto Sans KR","Noto Sans CJK KR","Malgun Gothic",system-ui,sans-serif,"Apple Color Emoji","Noto Color Emoji";
+    background:radial-gradient(1200px 600px at 12% 8%,#ffeadb 0%,transparent 60%),
+               radial-gradient(900px 520px at 88% 92%,#dff1ee 0%,transparent 55%),#f4f1ed;
+    display:flex;align-items:center;justify-content:center;min-height:100dvh;padding:20px;
+    color:var(--ink);letter-spacing:-.01em;
+  }
+  button{font:inherit;color:inherit;border:none;background:none;cursor:pointer;padding:0}
+  input,textarea{font:inherit}
+  .phone{
+    position:relative;width:430px;height:min(900px,calc(100dvh - 40px));
+    background:#fff;border-radius:40px;overflow:hidden;
+    box-shadow:0 40px 90px -24px rgba(70,45,30,.30),0 0 0 1px rgba(0,0,0,.05),0 2px 8px rgba(0,0,0,.05);
+    display:flex;flex-direction:column;
+  }
+  @media (max-width:480px){
+    body{padding:0;background:#fff}
+    .phone{width:100%;height:100dvh;border-radius:0;box-shadow:none}
+  }
+
+  /* ───────── header ───────── */
+  .top{flex:none;padding:calc(14px + env(safe-area-inset-top)) 16px 11px;background:rgba(255,255,255,.96);border-bottom:1px solid var(--line);z-index:10}
+  .brand-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .brand{display:flex;align-items:center;gap:9px;min-width:0}
+  .logo{width:32px;height:32px;display:grid;place-items:center;flex:none}
+  .brand-text{display:flex;flex-direction:column;line-height:1.2;min-width:0}
+  .brand-text b{font-size:16.5px;font-weight:800;letter-spacing:-.04em;white-space:nowrap}
+  .brand-text span{font-size:11px;color:var(--sub);font-weight:600;margin-top:1px;display:flex;align-items:center;gap:4px;white-space:nowrap}
+  .head-actions{display:flex;align-items:center;gap:6px;flex:none}
+  .acc-chip{display:inline-flex;align-items:center;gap:5px;height:36px;padding:0 10px 0 5px;border-radius:999px;background:var(--accent-soft);color:var(--accent-ink);font-size:13px;font-weight:800;letter-spacing:-.02em;white-space:nowrap;max-width:132px;transition:filter .15s}
+  .acc-chip:active{filter:brightness(.96)}
+  .acc-ava{width:26px;height:26px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:12.5px;font-weight:800;color:var(--accent-ink);flex:none}
+  #accChipName{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .icon-btn{width:36px;height:36px;border-radius:50%;background:#F5F2EE;font-size:17px;color:#666B74;display:grid;place-items:center;transition:background .15s;flex:none}
+  .icon-btn:active{background:#EEEBE5}
+  #refreshIcon{display:inline-block;line-height:1}
+  #refreshIcon.spin{animation:spin .9s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .sync-dot{width:6px;height:6px;border-radius:50%;display:inline-block;flex:none}
+  .sync-dot.ok{background:#2FBE86}
+  .sync-dot.local{background:#B9BDC4}
+  .sync-dot.err{background:#E14964}
+  .sync-dot.wait{background:var(--amber)}
+
+  /* ───────── screen ───────── */
+  .screen{flex:1;overflow-y:auto;padding:2px 18px 30px;overscroll-behavior:contain;scrollbar-width:none}
+  .screen::-webkit-scrollbar{display:none}
+  .page-title{font-size:22px;font-weight:800;letter-spacing:-.03em;margin:16px 2px 5px}
+  .page-desc{font-size:12.5px;color:var(--sub);line-height:1.55;margin:0 2px 14px}
+  .page-desc b{color:#5A5F68;font-weight:700}
+
+  .card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:16px;margin-bottom:12px;box-shadow:0 1px 2px rgba(20,20,20,.03)}
+  .cal-card{padding:12px 10px 10px}
+  .ava{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-size:20px;flex:none;line-height:1}
+  .ava.big{width:56px;height:56px;font-size:24px;font-weight:800}
+  .bk-when{font-weight:700;color:#5A5F68}
+  .bk-when b{font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums}
+  .tip-card{display:flex;gap:9px;align-items:flex-start;background:#F7F5F2;border-radius:15px;padding:12px 14px;font-size:12.5px;color:#5E636C;line-height:1.55}
+  .tip-card b{color:var(--ink);font-weight:800}
+  .tip-emoji{font-size:15px;line-height:1.3}
+
+  .stat-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+  .stat-row.four{grid-template-columns:repeat(4,1fr);gap:6px}
+  .stat{background:var(--soft);border:1px solid var(--line);border-radius:16px;padding:10px 6px 9px;text-align:center;display:flex;flex-direction:column;gap:1px}
+  .stat b{font-size:19px;font-weight:800;letter-spacing:-.02em;line-height:1.25}
+  .stat span{font-size:11px;color:var(--sub);font-weight:600}
+  .stat-row.four .stat{padding:9px 3px 8px;border-radius:14px}
+  .stat-row.four .stat b{font-size:18px}
+  .stat-row.four .stat span{font-size:10.5px;letter-spacing:-.03em}
+  .stat.s-open b{color:var(--green-ink)}
+  .stat.s-rest b{color:#6B7280}
+  .stat.s-conf b{color:var(--accent-ink)}
+  .stat.s-pend b{color:var(--amber-ink)}
+  .stat.s-done b{color:#3E7C63}
+
+  .alert-card{width:100%;display:flex;align-items:center;gap:11px;background:linear-gradient(135deg,#FFF4E3,#FFF9EE);border:1px solid #F3D9A3;border-radius:18px;padding:12px 14px;margin-bottom:12px;text-align:left;transition:filter .15s}
+  .alert-card:active{filter:brightness(.97)}
+  .al-ico{font-size:20px;line-height:1}
+  .al-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+  .al-main b{font-size:14px;font-weight:800;color:#9A6205;letter-spacing:-.02em}
+  .al-main span{font-size:11.5px;color:#A87A2A;font-weight:600}
+  .al-go{font-size:12px;font-weight:800;color:#9A6205;white-space:nowrap}
+
+  /* ───────── calendar ───────── */
+  .cal-head{display:flex;align-items:center;justify-content:space-between;padding:2px 6px 10px}
+  .cal-title{font-size:16px;font-weight:800;letter-spacing:-.02em}
+  .nav-btn{width:32px;height:32px;border-radius:50%;background:#F4F1EC;display:grid;place-items:center;font-size:16px;line-height:1;color:#555;transition:background .15s}
+  .nav-btn:active{background:#ECE8E1}
+  .week-row{display:grid;grid-template-columns:repeat(7,1fr);margin-bottom:4px}
+  .week-row span{text-align:center;font-size:11px;font-weight:700;color:#A0A4AC;padding:4px 0}
+  .week-row span.sun{color:#E07A8B}
+  .week-row span.sat{color:#5B8FD9}
+  .cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+  .cal-blank{height:50px}
+  .cal-cell{position:relative;height:50px;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:transparent;color:#565B64;transition:transform .08s,background .15s,box-shadow .15s}
+  .cal-cell:not(:disabled):active{transform:scale(.94)}
+  .cal-cell:not(:disabled):hover{filter:brightness(.97)}
+  .cal-cell .d{font-size:14px;font-weight:700;line-height:1}
+  .cal-cell .mk{height:11px;display:flex;gap:3px;align-items:center;justify-content:center;line-height:1}
+  .cal-cell .moon{font-size:9px;line-height:1}
+  .cal-cell.is-open{background:var(--green-soft);color:var(--green-ink);font-weight:700}
+  .cal-cell.is-some{background:var(--green-soft);color:var(--green-ink)}
+  .cal-cell.is-rest{background:var(--gray-soft);color:#8E949D}
+  .cal-cell.is-closed{color:#C6C9CF;font-weight:600}
+  .cal-cell.is-all{background:#FFF0CF;color:#8A5A05;font-weight:800;box-shadow:inset 0 0 0 1.5px #F0C25A}
+  .cal-cell.is-past{color:#CFD2D7}
+  .cal-cell.is-past.is-open{background:#F1F7F3;color:#9DB6A9}
+  .cal-cell.is-past.is-rest{background:#F7F7F8;color:#BCC0C6}
+  .cal-cell.is-past.is-rest .moon{opacity:.45}
+  .cal-cell.is-past.is-all,.cal-cell.is-past.is-some{opacity:.45}
+  .cal-cell.is-today{box-shadow:inset 0 0 0 1.6px var(--accent)}
+  .cal-cell.is-sel{box-shadow:inset 0 0 0 2px var(--ink)}
+  .cal-cell.is-today.is-sel{box-shadow:inset 0 0 0 1.6px var(--accent),inset 0 0 0 3.4px rgba(238,122,60,.28)}
+  .cal-cell.is-all.is-sel{box-shadow:inset 0 0 0 2px var(--ink)}
+  .cal-cell.is-today.is-all{box-shadow:inset 0 0 0 1.6px var(--accent),inset 0 0 0 3px rgba(240,194,90,.55)}
+  .gc-badge{font-size:9.5px;font-weight:800;line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+  .gc-badge.zero{color:#C6C9CF;font-weight:600}
+  .pips{display:inline-flex;gap:2px;align-items:center;line-height:1}
+  .pip{width:4px;height:4px;border-radius:50%;background:rgba(14,124,80,.20);display:inline-block}
+  .pip.on{background:#2FBE86}
+  .dot{width:5px;height:5px;border-radius:50%;display:inline-block;flex:none}
+  .dot.open{background:#3BBE8A}
+  .dot.conf{background:var(--accent)}
+  .dot.pen{background:var(--amber)}
+  .dot.done{background:#7FC3A6}
+  .dot.none{background:transparent;box-shadow:inset 0 0 0 1.4px #CFD2D7}
+  .dot.gold{background:#F0C25A}
+  .legend{display:flex;flex-wrap:wrap;gap:6px 12px;padding:10px 6px 4px;margin-top:8px;border-top:1px solid #F2EFEA;font-size:11px;font-weight:600;color:#838890}
+  .lg{display:inline-flex;align-items:center;gap:5px}
+  .moon-lg{font-size:10px;line-height:1}
+  .legend .dot{width:7px;height:7px}
+
+  /* ───────── host panel ───────── */
+  .host-panel{margin-top:2px;padding:15px 14px 14px;border-radius:20px;background:var(--soft);border:1px solid var(--line)}
+  .hp-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .hp-date{display:flex;align-items:center;gap:6px}
+  .hp-date b{font-size:16px;font-weight:800;letter-spacing:-.02em}
+  .hp-note{font-size:12px;color:var(--sub);margin:8px 0 0;line-height:1.5}
+  .hp-note b{color:#5E636C}
+  .toggle-day{width:100%;height:46px;border-radius:14px;font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:center;gap:6px;margin:11px 0 2px;letter-spacing:-.02em;transition:filter .15s}
+  .toggle-day:active{filter:brightness(.96)}
+  .td-close{background:#EDEEF1;color:#4B5059}
+  .td-open{background:var(--green-soft);color:var(--green-ink)}
+  .clear-day{width:100%;height:40px;border-radius:12px;font-weight:700;font-size:12.5px;display:flex;align-items:center;justify-content:center;gap:5px;margin-top:8px;background:transparent;color:#7C818A;border:1.5px dashed #DDD9D2;letter-spacing:-.02em;transition:background .15s}
+  .clear-day:active{background:#F1EEEA}
+
+  .slot-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:13px 0 12px}
+  .slot-card{display:flex;flex-direction:column;justify-content:space-between;gap:10px;min-height:80px;padding:11px 11px 10px;border-radius:16px;border:1.5px solid var(--line);background:#fff;text-align:left;transition:border-color .15s,background .15s,transform .08s}
+  .slot-card:not(:disabled):active{transform:scale(.97)}
+  .slot-card:disabled{cursor:default}
+  .sc-top{display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%}
+  .sc-emoji{font-size:19px;line-height:1}
+  .sc-bottom{display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%}
+  .sc-time{display:flex;align-items:baseline;gap:6px;min-width:0}
+  .sc-time b{font-size:15.5px;font-weight:800;letter-spacing:-.01em;line-height:1.15}
+  .sc-time span{font-size:12px;font-weight:700;color:var(--sub)}
+  .sc-time .sc-exact{font-size:14.5px;font-weight:800;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+  .sc-range{display:block;font-size:10.5px;font-weight:700;color:var(--sub);line-height:1.3;letter-spacing:-.01em;white-space:nowrap}
+  .sc-def{display:block;font-size:10.5px;font-weight:700;color:#A0A4AC;line-height:1.3;letter-spacing:-.01em;white-space:nowrap}
+  .bdg{display:inline-flex;align-items:center;gap:3px;padding:3px 7px;border-radius:8px;font-size:10.5px;font-weight:800;font-style:normal;letter-spacing:-.02em;line-height:1.25;white-space:nowrap}
+  .bdg-open{background:var(--green-soft);color:var(--green-ink)}
+  .bdg-picked{background:var(--green);color:#fff}
+  .bdg-personal{background:#E9EAED;color:#69707A}
+  .bdg-rest{background:#E9EAED;color:#878D96}
+  .bdg-pending{background:var(--amber-soft);color:var(--amber-ink)}
+  .bdg-confirmed{background:var(--accent);color:#fff}
+  .bdg-blocked{background:#FDECEC;color:#A94444}
+  .bdg-all{background:#F5C55C;color:#5C3D00}
+  .bdg-done{background:#E4F2EC;color:#3E7C63}
+  .slot-card.st-open{border-color:#BCE5D2;background:#FBFFFD}
+  .slot-card.st-open:not(:disabled):hover{border-color:#84D4B0;background:#F3FBF7}
+  .slot-card.st-open.on{border-color:var(--accent);background:var(--accent-soft)}
+  .slot-card.st-open.on .sc-time b{color:var(--accent-ink)}
+  .slot-card.st-open.on .sc-time span{color:var(--accent-ink)}
+  .slot-card.st-open .sc-range{color:#4E8B70}
+  .slot-card.st-open.on .sc-range{color:var(--accent-ink)}
+  .slot-card.st-personal{background:#F6F4F1;border-color:transparent}
+  .slot-card.st-personal .sc-time b{color:#A2A7AE}
+  .slot-card.st-personal .sc-time span{color:#AEB2B9}
+  .slot-card.st-personal .sc-range{color:#AEB2B9}
+  .slot-card.st-rest{background:#F6F4F1;border-color:transparent}
+  .slot-card.st-rest .sc-emoji{filter:grayscale(.5);opacity:.5}
+  .slot-card.st-rest .sc-time b{color:#B0B4BB}
+  .slot-card.st-rest .sc-time span{color:#B8BCC3}
+  .slot-card.st-rest .sc-range,.slot-card.st-rest .sc-def{color:#B8BCC3}
+  .slot-card.st-pending{background:#FFF9EC;border-color:#F3D9A3}
+  .slot-card.st-pending .sc-time b{color:#9A6205}
+  .slot-card.st-pending .sc-time span{color:#A87A2A}
+  .slot-card.st-pending .sc-range,.slot-card.st-pending .sc-def{color:#A87A2A}
+  .slot-card.st-confirmed{background:#FFF1EC;border-color:#F5C9AF}
+  .slot-card.st-confirmed .sc-time b{color:var(--accent-ink)}
+  .slot-card.st-confirmed .sc-time span{color:#C46A3C}
+  .slot-card.st-confirmed .sc-range,.slot-card.st-confirmed .sc-def{color:#C46A3C}
+  .slot-card.st-done{background:#F3FAF6;border-color:#CFE7DA}
+  .slot-card.st-done .sc-time b{color:#3E7C63}
+  .slot-card.st-done .sc-time span{color:#6E9E89}
+  .slot-card.st-blocked{background:#FDECEC;border-color:#F1C4C4}
+  .slot-card.st-blocked .sc-time b{color:#A94444}
+  .slot-card.st-blocked .sc-range,.slot-card.st-blocked .sc-def{color:#B86767}
+  .slot-card.host{gap:3px;padding:11px 11px 10px}
+  .slot-card.pick .sc-time b{font-size:16px}
+  .mini-sw{position:relative;width:36px;height:22px;border-radius:11px;background:#D5D8DD;flex:none;transition:background .2s}
+  .mini-sw::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.22);transition:left .2s}
+  .mini-sw.on{background:var(--green)}
+  .mini-sw.on::after{left:17px}
+  .rest-note{margin-top:12px;padding:12px 14px;border-radius:14px;background:var(--soft);border:1px dashed #E2DED7;font-size:12.5px;color:var(--sub);line-height:1.6;text-align:center}
+  .rest-note b{color:#5E636C}
+  .hint{font-size:12px;color:var(--sub);line-height:1.55;margin:8px 2px 0}
+  .hint b{color:#5E636C}
+
+  /* ───────── preset ───────── */
+  .card-sub{font-size:11px;font-weight:600;color:var(--sub);margin-left:4px;letter-spacing:-.02em}
+  .preset-list{display:flex;flex-direction:column;gap:6px;margin:4px 0 10px}
+  .preset-row{display:flex;align-items:center;gap:8px}
+  .pr-day{width:22px;flex:none;text-align:center;font-size:12.5px;font-weight:800;color:#5E636C}
+  .pr-day.sun{color:#E07A8B}
+  .pr-day.sat{color:#5B8FD9}
+  .preset-chips{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;flex:1;min-width:0}
+  .pchip{height:34px;border-radius:10px;border:1.5px solid var(--line);background:#fff;font-size:11px;font-weight:700;color:#8A8F98;letter-spacing:-.03em;white-space:nowrap;overflow:hidden;transition:background .15s,border-color .15s,color .15s}
+  .pchip.on{background:var(--green-soft);border-color:#9FDCBF;color:var(--green-ink)}
+  .preset-actions{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:2px}
+  .pr-apply{height:40px;border-radius:12px;background:var(--accent-soft);color:var(--accent-ink);font-size:12.5px;font-weight:800;letter-spacing:-.02em}
+  .pr-apply:active{filter:brightness(.97)}
+
+  /* ───────── pills & cards ───────── */
+  .pill{display:inline-flex;align-items:center;gap:3px;padding:3px 8px;border-radius:999px;font-size:11px;font-weight:700;line-height:1.25;white-space:nowrap;letter-spacing:-.01em}
+  .pill-conf{background:var(--accent-soft);color:var(--accent-ink)}
+  .pill-pend{background:var(--amber-soft);color:var(--amber-ink)}
+  .pill-done{background:#E4F2EC;color:#3E7C63}
+  .pill-open{background:var(--green-soft);color:var(--green-ink)}
+  .pill-rest{background:#ECEDEF;color:#6B7280}
+  .pill-today{background:#EEF2FF;color:#4B63D9}
+
+  .sec-title{display:flex;align-items:center;gap:6px;font-size:14.5px;font-weight:800;letter-spacing:-.02em;margin:18px 2px 8px}
+  .cnt{font-style:normal;font-size:11px;font-weight:800;background:var(--accent-soft);color:var(--accent-ink);border-radius:999px;padding:2px 7px}
+  .cnt-soft{background:#F0F1F3;color:#5E636C}
+
+  .bk-card{display:flex;gap:10px;padding:14px 14px 12px;border-radius:18px;border:1px solid var(--line);background:#fff;margin-bottom:8px;box-shadow:0 1px 2px rgba(20,20,20,.03)}
+  button.bk-card{width:100%;text-align:left}
+  .bk-card.is-done{background:#FBFAF8}
+  .bk-card.is-muted{background:#FBFAF8}
+  .bk-card.is-muted .bk-title{color:#8B9099}
+  .cbx{width:20px;height:20px;margin:1px 0 0;accent-color:var(--accent);flex:none;cursor:pointer}
+  .cbx:disabled{opacity:.3;cursor:default}
+  .bk-ico{width:20px;flex:none;display:grid;place-items:center;font-size:15px;line-height:1;margin-top:1px}
+  .bk-ava{width:26px;height:26px;border-radius:50%;background:var(--accent-soft);color:var(--accent-ink);display:grid;place-items:center;font-size:12px;font-weight:800;flex:none;margin-top:1px}
+  .bk-main{flex:1;min-width:0}
+  .bk-time{display:flex;align-items:center;flex-wrap:wrap;gap:6px;font-size:12.5px;font-weight:700;color:#5A5F68}
+  .bk-date{font-weight:800;color:var(--ink)}
+  .bk-title{font-size:15px;font-weight:800;letter-spacing:-.02em;margin-top:5px;line-height:1.35}
+  .is-done .bk-title{text-decoration:line-through;color:#8B9099}
+  .is-done .bk-line,.is-done .bk-memo{opacity:.65}
+  .bk-line{font-size:12.5px;color:#6A6F78;margin-top:4px;line-height:1.45}
+  .bk-memo{margin-top:8px;font-size:12.5px;color:#5E636C;background:#F8F6F3;border-radius:10px;padding:8px 10px;line-height:1.5}
+  .bk-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+  .btn-ghost{padding:8px 12px;border-radius:10px;font-size:12.5px;font-weight:700;background:#F4F2EE;color:#555B64;transition:filter .15s}
+  .btn-ghost:active{filter:brightness(.95)}
+  .btn-accent{background:var(--accent);color:#fff}
+  .btn-danger-soft{background:#FDECEC;color:#BE4A4A}
+
+  .empty{padding:22px 14px;text-align:center;font-size:12.5px;color:var(--sub);background:var(--soft);border-radius:18px;border:1px dashed #E2DED7;line-height:1.65}
+  .empty .big{display:block;font-size:24px;margin-bottom:6px;line-height:1.2}
+  .empty b{color:#5E636C}
+  .empty.small{padding:14px;margin:12px 0}
+
+  /* ───────── gate · auth ───────── */
+  .gate{display:flex;flex-direction:column;align-items:center;padding:36px 4px 24px;text-align:center}
+  .gate-logo{width:72px;height:72px;border-radius:24px;display:grid;place-items:center;background:linear-gradient(135deg,#F6A05C,#E86A2C);box-shadow:0 16px 30px -12px rgba(232,106,44,.55);margin-bottom:16px}
+  .gate-title{font-size:26px;font-weight:800;letter-spacing:-.04em;margin:0 0 6px}
+  .gate-sub{font-size:13px;color:var(--sub);line-height:1.6;margin:0 0 20px}
+  .gate-sub b{color:#5A5F68;font-weight:700}
+  .gate-foot{font-size:12px;color:#9A9FA8;line-height:1.6;margin-top:12px}
+  .auth-switch{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:#EFECE7;border-radius:15px;padding:4px;margin:0 0 12px;width:100%}
+  .as-btn{height:40px;border-radius:11px;font-size:13.5px;font-weight:800;color:#7C818A;letter-spacing:-.02em;transition:background .15s,color .15s,box-shadow .15s}
+  .as-btn.on{background:#fff;color:var(--ink);box-shadow:0 1px 4px rgba(30,20,20,.12)}
+  .auth-card{width:100%;text-align:left;margin-bottom:12px}
+  .auth-err{margin:0 2px 10px;font-size:12.5px;font-weight:700;color:#C93A53;line-height:1.5}
+
+  /* ───────── 1:1 friend ───────── */
+  .friend-form{display:flex;gap:6px;margin-top:10px}
+  .friend-form input{flex:1;min-width:0;border:1.5px solid var(--line);border-radius:13px;padding:11px 13px;font-size:13.5px;background:#FAF9F7;color:var(--ink);outline:none;letter-spacing:-.01em}
+  .friend-form input:focus{border-color:var(--accent);background:#fff}
+  .friend-form input::placeholder{color:#B0B4BB}
+  .btn-open{flex:none;padding:0 16px;border-radius:13px;background:var(--ink);color:#fff;font-size:13.5px;font-weight:800}
+  .recent-friends{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+  .rf-chip{display:inline-flex;align-items:center;gap:4px;padding:7px 10px;border-radius:999px;background:#F4F2EE;font-size:12px;font-weight:700;color:#5E636C}
+  .rf-chip.on{background:var(--accent-soft);color:var(--accent-ink)}
+  .fb-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 6px 10px}
+  .fb-name{font-size:16px;font-weight:800;letter-spacing:-.02em}
+  .fb-handle{font-size:11.5px;color:var(--sub);font-weight:600;margin-left:6px}
+  .fb-close{width:30px;height:30px;border-radius:50%;background:#F4F1EC;color:#666;font-size:12px;display:grid;place-items:center;flex:none}
+
+  /* ───────── groups ───────── */
+  .gr-card{align-items:center;gap:11px;margin-bottom:8px}
+  .gr-ico{font-size:19px;flex:none}
+  .gr-meta{font-size:11.5px;color:var(--sub);font-weight:700}
+  .gr-go{font-style:normal;font-size:20px;color:#B4B8BF;margin-left:auto}
+  .mode-opts{display:flex;flex-direction:column;gap:6px}
+  .mode-opt{display:flex;flex-direction:column;gap:2px;padding:11px 12px;border-radius:14px;border:1.5px solid var(--line);background:#fff;text-align:left}
+  .mode-opt b{font-size:13.5px;font-weight:800}
+  .mode-opt span{font-size:11.5px;color:var(--sub);line-height:1.45}
+  .mode-opt.on{border-color:var(--accent);background:var(--accent-soft)}
+  .mode-opt.on span{color:var(--accent-ink)}
+  .back-btn{display:inline-flex;align-items:center;gap:3px;height:32px;padding:0 12px 0 8px;border-radius:999px;background:#F4F2EE;font-size:12.5px;font-weight:800;color:#5E636C;margin-top:14px}
+  .gr-modes{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+  .mem-list{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}
+  .mem-chip{display:inline-flex;align-items:center;gap:4px;padding:5px 9px;border-radius:999px;background:#F7F5F2;font-size:11.5px;font-weight:700;color:#5E636C}
+  .mem-chip.me{background:var(--accent-soft);color:var(--accent-ink)}
+  .all-days{display:flex;flex-direction:column;gap:4px;margin-top:8px}
+  .ad-item{display:flex;align-items:center;gap:6px;padding:8px 10px;border-radius:12px;background:var(--gold-soft);font-size:12px;font-weight:700;color:#8A5A05;text-align:left;line-height:1.4}
+  .ad-item b{font-weight:800}
+  .gb-list{margin-top:2px}
+  .gb-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:9px 10px;border-radius:13px;background:var(--soft);border:1px solid var(--line);margin-bottom:6px}
+  .gb-slot{display:flex;flex-direction:column;min-width:64px}
+  .gb-slot b{font-size:12.5px;font-weight:800}
+  .gb-slot span{font-size:10.5px;color:var(--sub);font-weight:600}
+  .gb-count{flex:none}
+  .gb-names{flex:1;min-width:80px;font-size:11.5px;color:#5E636C;line-height:1.4}
+  .gb-use{flex:none;padding:6px 9px;border-radius:9px;background:var(--accent-soft);color:var(--accent-ink);font-size:11px;font-weight:800}
+
+  /* ───────── notices ───────── */
+  .notice-card{border:1px solid var(--line);border-radius:18px;padding:14px;background:#fff;margin-bottom:9px;box-shadow:0 1px 2px rgba(20,20,20,.03)}
+  .nt-top{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .nt-title{font-size:15px;font-weight:800;letter-spacing:-.02em;margin-top:7px;line-height:1.35}
+  .nt-memo{margin-top:6px;font-size:12.5px;color:#5E636C;line-height:1.5;background:#F8F6F3;border-radius:10px;padding:8px 10px}
+  .nt-by{font-size:11px;color:#A0A4AC;font-weight:600;margin-top:7px}
+  .nt-warn{margin-top:7px;font-size:11.5px;font-weight:700;color:#B04646;background:#FDECEC;border-radius:10px;padding:7px 9px;line-height:1.45}
+  .rsvp-counts{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}
+  .rc-item{font-size:11.5px;font-weight:800;padding:3px 8px;border-radius:8px;background:#F0F1F3;color:#5E636C}
+  .rc-item.rc-yes{background:var(--green-soft);color:var(--green-ink)}
+  .rc-item.rc-no{background:#FDECEC;color:#BE4A4A}
+  .rc-item.rc-none{background:#F0F1F3;color:#7C818A}
+  .rsvp-actions{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:9px}
+  .rs-btn{height:42px;border-radius:13px;border:1.5px solid var(--line);background:#fff;font-size:13px;font-weight:800;color:#5E636C;letter-spacing:-.02em}
+  .rs-btn.on-yes{background:var(--green);border-color:var(--green);color:#fff}
+  .rs-btn.on-no{background:#D9534F;border-color:#D9534F;color:#fff}
+  .rsvp-who{font-size:11.5px;color:var(--sub);line-height:1.5;margin-top:8px}
+  .nt-actions{display:flex;justify-content:flex-end;margin-top:8px}
+  .nt-del{padding:6px 10px;border-radius:9px;background:#FDECEC;color:#BE4A4A;font-size:11.5px;font-weight:700}
+  .notice-form{margin-top:12px;padding:14px;border-radius:18px;background:var(--soft);border:1px solid var(--line)}
+  .nf-title{font-size:13.5px;font-weight:800;margin-bottom:10px}
+  .slot-select{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+  .ss-chip{height:36px;border-radius:11px;border:1.5px solid var(--line);background:#fff;font-size:11.5px;font-weight:800;color:#7C818A;letter-spacing:-.03em;white-space:nowrap;overflow:hidden}
+  .ss-chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+  .nf-hint{font-size:11.5px;color:#A87A2A;font-weight:700;margin:0 2px 8px;line-height:1.45}
+
+  /* ───────── share tab ───────── */
+  .connect-card{display:flex;align-items:center;gap:14px;padding:17px 16px}
+  .cc-main{flex:1;min-width:0}
+  .cc-main b{font-size:17px;font-weight:800;display:flex;align-items:center;gap:6px;flex-wrap:wrap;letter-spacing:-.02em}
+  .cc-main p{margin:4px 0 10px;font-size:12.5px;color:var(--sub);line-height:1.45}
+  .card-title{font-size:14px;font-weight:800;letter-spacing:-.02em;margin-bottom:10px}
+  .linkbox{display:flex;align-items:center;gap:8px;background:#F7F5F2;border-radius:13px;padding:8px 8px 8px 13px;font-size:12.5px;color:#5A5F68}
+  .linkbox span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+  .btn-copy{flex:none;background:var(--ink);color:#fff;padding:9px 14px;border-radius:10px;font-size:12.5px;font-weight:700}
+  .btn-soft{width:100%;height:46px;border-radius:14px;background:var(--accent-soft);color:var(--accent-ink);font-weight:800;font-size:14px;letter-spacing:-.01em}
+  .btn-soft:active{filter:brightness(.97)}
+  .sync-row{display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+  .sync-when{font-size:12px;color:var(--sub);font-weight:600}
+  .danger-zone{margin-top:22px;text-align:center}
+  .btn-reset{width:100%;height:46px;border-radius:14px;background:#FBF0F0;color:#B44848;font-weight:700;font-size:13.5px}
+  .danger-zone .hint{margin-top:8px}
+
+  /* ───────── tab bar ───────── */
+  .tabbar{flex:none;display:grid;grid-template-columns:repeat(5,1fr);gap:2px;border-top:1px solid var(--line);background:rgba(255,255,255,.97);padding:6px 4px calc(8px + env(safe-area-inset-bottom))}
+  .tab{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 0 5px;border-radius:14px;font-size:10.5px;font-weight:700;color:#9A9FA8;letter-spacing:-.03em;transition:background .18s,color .18s}
+  .tab .ti{font-size:18px;line-height:1;filter:grayscale(1) opacity(.55);transition:filter .18s,transform .18s}
+  .tab.on{color:var(--accent-ink);background:var(--accent-soft)}
+  .tab.on .ti{filter:none;transform:translateY(-1px)}
+  .tab-badge{position:absolute;top:3px;right:calc(50% - 24px);min-width:16px;height:16px;border-radius:8px;background:var(--accent);color:#fff;font-size:10px;font-weight:800;font-style:normal;display:grid;place-items:center;padding:0 4px;line-height:1}
+
+  /* ───────── bottom sheet ───────── */
+  .sheet-wrap{position:absolute;inset:0;z-index:30;pointer-events:none}
+  .sheet-backdrop{position:absolute;inset:0;background:rgba(25,18,20,.40);opacity:0;transition:opacity .25s}
+  .sheet{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:28px 28px 0 0;padding:8px 18px calc(18px + env(safe-area-inset-bottom));max-height:88%;overflow-y:auto;transform:translateY(105%);transition:transform .28s cubic-bezier(.2,.8,.2,1);box-shadow:0 -10px 40px rgba(0,0,0,.16);scrollbar-width:none}
+  .sheet::-webkit-scrollbar{display:none}
+  .sheet-wrap.open{pointer-events:auto}
+  .sheet-wrap.open .sheet-backdrop{opacity:1}
+  .sheet-wrap.open .sheet{transform:none}
+  .grabber{width:40px;height:4px;border-radius:2px;background:#E3E0DB;margin:4px auto 12px}
+  .sheet-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+  .sheet-date{font-size:19px;font-weight:800;letter-spacing:-.03em}
+  .sheet-sub{font-size:12.5px;color:var(--sub);margin-top:3px}
+  .sheet-close{width:34px;height:34px;border-radius:50%;background:#F4F1EC;color:#666;font-size:13px;flex:none;display:grid;place-items:center}
+  .sheet .slot-grid{margin-top:14px}
+  .sheet .legend{margin-bottom:12px;font-size:10.5px;gap:5px 9px;padding-top:9px;padding-bottom:2px}
+  .sheet .legend .bdg{padding:2px 6px}
+  .field{margin-bottom:12px}
+  .field label{display:block;font-size:12px;font-weight:700;color:#666C75;margin:0 0 6px 2px}
+  .field label small{font-weight:600;color:#A7ABB3}
+  .field input,.field textarea{width:100%;border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;font-size:14px;background:#FAF9F7;color:var(--ink);outline:none;transition:border-color .15s,background .15s;letter-spacing:-.01em}
+  .field input:focus,.field textarea:focus{border-color:var(--accent);background:#fff}
+  .field input::placeholder,.field textarea::placeholder{color:#B0B4BB}
+  .field textarea{min-height:66px;resize:none;line-height:1.5;display:block}
+  .btn-primary{width:100%;height:52px;border-radius:16px;background:linear-gradient(135deg,#F69A5B,#E8652B);color:#fff;font-weight:800;font-size:16px;letter-spacing:-.01em;box-shadow:0 10px 22px -8px rgba(232,101,43,.55);margin-top:4px;transition:filter .15s}
+  .btn-primary:active{filter:brightness(.96)}
+  .btn-primary:disabled{background:#EBE8E4;color:#A8ACB3;box-shadow:none;cursor:default}
+  .sheet-foot{font-size:11.5px;color:#A0A4AC;text-align:center;margin:10px 0 0;line-height:1.45}
+
+  /* ───────── modal & toast ───────── */
+  .modal-wrap{position:absolute;inset:0;z-index:40;display:none;align-items:center;justify-content:center;padding:26px;background:rgba(25,18,20,.44)}
+  .modal-wrap.open{display:flex}
+  .modal{width:100%;max-width:318px;background:#fff;border-radius:24px;padding:22px 20px 16px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+  .modal h3{margin:0 0 8px;font-size:17px;font-weight:800;letter-spacing:-.02em}
+  .modal p{margin:0 0 16px;font-size:13px;color:var(--sub);line-height:1.6;white-space:pre-line}
+  .modal .row{display:flex;gap:8px}
+  .modal .row button{flex:1;height:46px;border-radius:14px;font-weight:700;font-size:14px}
+  .m-cancel{background:#F3F1ED;color:#555B64}
+  .m-ok{background:var(--accent);color:#fff}
+  .m-danger{background:#D9534F;color:#fff}
+  .role-opt{width:100%;display:flex;align-items:center;gap:8px;padding:14px 14px;border-radius:14px;background:#F8F6F3;border:1.5px solid var(--line);font-size:15px;font-weight:800;margin-bottom:8px;text-align:left;color:var(--ink)}
+  .role-opt.on{border-color:var(--accent);background:var(--accent-soft);color:var(--accent-ink)}
+  .role-modal .m-cancel{width:100%;height:46px;border-radius:14px;font-weight:700;font-size:14px;margin-top:4px}
+  .toast{position:absolute;left:50%;bottom:98px;transform:translate(-50%,14px);background:rgba(32,30,34,.93);color:#fff;font-size:12.5px;font-weight:600;padding:11px 16px;border-radius:14px;opacity:0;transition:opacity .22s,transform .22s;z-index:50;pointer-events:none;max-width:calc(100% - 36px);text-align:center;line-height:1.45;box-shadow:0 8px 24px rgba(0,0,0,.2)}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+
+  /* ───────── 30분 칩 · 확정 리스트 ───────── */
+  .time-pick{margin:0 0 12px;padding:12px 12px 11px;border-radius:16px;background:#FFF7F1;border:1.5px solid #F6DCC6}
+  .tp-head{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:9px}
+  .tp-head b{font-size:13px;font-weight:800;letter-spacing:-.02em;color:var(--accent-ink)}
+  .tp-head span{font-size:11px;font-weight:700;color:#B27483;white-space:nowrap}
+  .tp-chips{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+  .tp-chip{height:38px;border-radius:11px;background:#fff;border:1.5px solid #F1DCCB;font-size:13px;font-weight:800;color:#6A4A3A;letter-spacing:-.01em;font-variant-numeric:tabular-nums;transition:border-color .15s,background .15s,color .15s,transform .08s}
+  .tp-chip:active{transform:scale(.96)}
+  .tp-chip.on{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 6px 14px -8px rgba(232,101,43,.65)}
+  .tp-note{margin:9px 0 0;font-size:11px;color:#A87A86;line-height:1.45}
+  .tp-note b{color:var(--accent-ink);font-weight:800}
+
+  .view-switch{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:#EFECE7;border-radius:15px;padding:4px;margin-bottom:12px}
+  .vs-btn{height:38px;border-radius:11px;display:flex;align-items:center;justify-content:center;gap:5px;font-size:13px;font-weight:800;color:#7C818A;letter-spacing:-.02em;transition:background .15s,color .15s,box-shadow .15s}
+  .vs-btn.on{background:#fff;color:var(--ink);box-shadow:0 1px 4px rgba(30,20,20,.12)}
+
+  .dday{display:inline-flex;align-items:center;justify-content:center;min-width:44px;padding:3px 9px;border-radius:9px;font-size:11.5px;font-weight:800;letter-spacing:-.01em;line-height:1.25;white-space:nowrap}
+  .dday-today{background:var(--accent);color:#fff}
+  .dday-tomorrow{background:var(--accent-soft);color:var(--accent-ink)}
+  .dday-soon{background:var(--amber-soft);color:#9A6205}
+  .dday-far{background:#EEF0F2;color:#5E636C}
+  .dday-past{background:#E9EAED;color:#7C818A}
+  .up-card{border-color:#F6D9CF;background:linear-gradient(180deg,#FFF9F5 0%,#fff 70%)}
+  .up-list{margin-bottom:2px}
+  .up-card.is-past{border-color:var(--line);background:#FBFAF8}
+  .up-badges{display:flex;align-items:center;gap:6px;margin-bottom:7px}
+  .up-when{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 6px;font-size:14.5px;font-weight:800;letter-spacing:-.02em;color:var(--ink);line-height:1.3}
+  .up-when .uw-dot{color:#B9BDC4;font-weight:700}
+  .up-when .uw-slot{color:#3F444C}
+  .up-when .uw-time{color:var(--accent-ink);font-weight:800;font-variant-numeric:tabular-nums}
+  .up-card.is-done .up-when,.up-card.is-done .up-when .uw-time{color:#8B9099}
+  .up-card .bk-title{margin-top:6px}
+  .past-toggle{width:100%;display:flex;align-items:center;gap:6px;padding:12px 14px;border-radius:15px;background:var(--soft);border:1px solid var(--line);font-size:13px;font-weight:800;color:#5E636C;letter-spacing:-.02em;margin:18px 0 8px;text-align:left}
+  .past-toggle:active{filter:brightness(.97)}
+  .past-toggle .pt-n{font-style:normal;font-size:11px;font-weight:800;background:#E9EAED;color:#6B7280;border-radius:999px;padding:2px 7px}
+  .past-toggle .pt-arrow{margin-left:auto;font-size:11px;color:#9A9FA8;transition:transform .15s}
+  .past-toggle.open .pt-arrow{transform:rotate(180deg)}
+</style>
+</head>
+<body>
+<div class="phone" id="phone">
+  <header class="top">
+    <div class="brand-row">
+      <div class="brand">
+        <span class="logo" aria-hidden="true">
+          <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+            <rect x="1" y="1" width="30" height="30" rx="10" fill="url(#lg1)"/>
+            <circle cx="16" cy="15.2" r="4.4" fill="#fff"/>
+            <path d="M16 5.6v2.2M16 22.6v2.2M6.6 15.2h2.2M23.2 15.2h2.2M9.4 8.6l1.6 1.6M21 20.2l1.6 1.6M22.6 8.6L21 10.2M11 20.2l-1.6 1.6" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/>
+            <path d="M8 25.6h16" stroke="#fff" stroke-width="1.8" stroke-linecap="round" opacity=".9"/>
+            <defs><linearGradient id="lg1" x1="2" y1="2" x2="30" y2="30" gradientUnits="userSpaceOnUse"><stop stop-color="#F7A35F"/><stop offset="1" stop-color="#E8652B"/></linearGradient></defs>
+          </svg>
+        </span>
+        <div class="brand-text">
+          <b>코니의 약속정하기</b>
+          <span id="syncText"><i class="sync-dot local"></i>아이디 하나로 5초 시작</span>
+        </div>
+      </div>
+      <div class="head-actions">
+        <button type="button" class="acc-chip" id="accBtn" hidden aria-label="계정 메뉴"><span class="acc-ava" id="accChipAva">🙂</span><span id="accChipName">나</span></button>
+        <button type="button" class="icon-btn" id="refreshBtn" aria-label="새로고침" title="새로고침"><span id="refreshIcon">↻</span></button>
+      </div>
+    </div>
+  </header>
+
+  <main class="screen" id="screen"></main>
+
+  <nav class="tabbar" id="tabbar" role="tablist" aria-label="메인 탭"></nav>
+
+  <div class="sheet-wrap" id="sheetWrap">
+    <div class="sheet-backdrop" id="sheetBackdrop"></div>
+    <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="약속 신청"></div>
+  </div>
+
+  <div class="modal-wrap" id="modalWrap">
+    <div class="modal" role="alertdialog" aria-modal="true" aria-labelledby="modalTitle">
+      <h3 id="modalTitle"></h3>
+      <p id="modalBody"></p>
+      <div class="row">
+        <button id="modalCancel" class="m-cancel" type="button"></button>
+        <button id="modalOk" class="m-ok" type="button"></button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-wrap" id="accWrap">
+    <div class="modal role-modal" role="dialog" aria-modal="true" aria-labelledby="accModalTitle">
+      <h3 id="accModalTitle">내 계정</h3>
+      <p id="accModalBody"></p>
+      <button type="button" class="role-opt" id="accLogoutBtn">↪️ 로그아웃하고 다른 계정으로</button>
+      <button type="button" class="m-cancel" id="accCloseBtn">닫기</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+
+  /* ════════════════════════════════════════════════════════════════
+     코니의 약속정하기 · Supabase 설정
+     ────────────────────────────────────────────────────────────────
+     · 같은 Supabase 프로젝트를 사용하되, 모든 테이블은 yl_ 접두사로 완전히 분리돼 있어요.
+     · 키는 공개용(publishable) 키만 여기에 둡니다. Authorization 헤더는 JWT(eyJ...)일 때만 붙여요.
+     ════════════════════════════════════════════════════════════════ */
+  const SUPABASE_URL = 'https://pqnhomlfxdioazyypuhs.supabase.co';
+  const SUPABASE_ANON_KEY = 'sb_publishable_h28j-cZMSMUAE9RsiTaTTA_d_sh35SP';
+  const POLL_MS = 6000;
+
+  const SB_URL = String(SUPABASE_URL || '').replace(/\/+$/, '');
+  const SB_KEY_IS_JWT = /^eyJ[\w-]*\.[\w-]+\.[\w-]+$/.test(String(SUPABASE_ANON_KEY || ''));
+
+  const LS_SESSION = 'yl_session_v1';
+  const LS_CACHE = 'yl_cache_v1';
+  const LS_FRIENDS = 'yl_recent_friends_v1';
+  const PW_MIN = 4;
+  const HANDLE_RE = /^[a-z0-9가-힣_.-]{2,20}$/;
+  const GROUP_CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+
+  const WD = ['일', '월', '화', '수', '목', '금', '토'];
+  // 시간대 4덩어리 (DB 키: morning / lunch / afternoon / evening)
+  const SLOTS = [
+    { id: 'morning',   time: '11:00', name: '오전',    range: '09:00 ~ 11:30', start: '09:00', end: '11:30', emoji: '🌅' },
+    { id: 'lunch',     time: '12:00', name: '점심',    range: '12:00 ~ 14:30', start: '12:00', end: '14:30', emoji: '🍜' },
+    { id: 'afternoon', time: '15:00', name: '오후',    range: '15:00 ~ 17:30', start: '15:00', end: '17:30', emoji: '☕' },
+    { id: 'evening',   time: '19:00', name: '저녁·밤', range: '18:00 ~ 21:30', start: '18:00', end: '21:30', emoji: '🌃' }
+  ];
+  const SLOT_IDS = SLOTS.map(function(s){ return s.id; });
+
+  const TABS = [
+    { n: 1, icon: '🗓️', label: '내 캘린더' },
+    { n: 2, icon: '💌', label: '1:1 약속' },
+    { n: 3, icon: '🏠', label: '모임' },
+    { n: 4, icon: '✅', label: '내 약속' },
+    { n: 5, icon: '👤', label: '내 정보' }
+  ];
+
+  /* ══════════ 날짜 유틸 ══════════ */
+  const NOW = new Date();
+  const TODAY = new Date(NOW.getFullYear(), NOW.getMonth(), NOW.getDate());
+  const TODAY_STR = ymd(TODAY);
+
+  function ymd(d){
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+  function parseYmd(s){
+    const p = String(s).split('-').map(Number);
+    return new Date(p[0], p[1] - 1, p[2]);
+  }
+  function addDays(d, n){ return new Date(d.getFullYear(), d.getMonth(), d.getDate() + n); }
+  function fmtMD(s){
+    const d = parseYmd(s);
+    return (d.getMonth() + 1) + '월 ' + d.getDate() + '일 (' + WD[d.getDay()] + ')';
+  }
+  function hhmmss(d){
+    return [d.getHours(), d.getMinutes(), d.getSeconds()].map(function(x){ return String(x).padStart(2, '0'); }).join(':');
+  }
+  function dayDiffStr(fromStr, toStr){
+    const a = parseYmd(fromStr), b = parseYmd(toStr);
+    return Math.round((Date.UTC(b.getFullYear(), b.getMonth(), b.getDate()) - Date.UTC(a.getFullYear(), a.getMonth(), a.getDate())) / 86400000);
+  }
+  function dDayInfo(dateStr){
+    const d = dayDiffStr(TODAY_STR, dateStr);
+    if(d === 0) return { diff: d, label: '오늘', cls: 'today' };
+    if(d === 1) return { diff: d, label: '내일', cls: 'tomorrow' };
+    if(d > 1) return { diff: d, label: 'D-' + d, cls: d <= 7 ? 'soon' : 'far' };
+    if(d === -1) return { diff: d, label: '어제', cls: 'past' };
+    return { diff: d, label: 'D+' + (-d), cls: 'past' };
+  }
+
+  /* ══════════ 공통 유틸 ══════════ */
+  function esc(s){
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function slotOf(id){
+    for(let i = 0; i < SLOTS.length; i++){ if(SLOTS[i].id === id) return SLOTS[i]; }
+    return { id: id, time: '', name: '약속', emoji: '📌', range: '' };
+  }
+  function pad2(n){ return String(n).padStart(2, '0'); }
+  function toMin(hhmm){ const p = String(hhmm || '').split(':').map(Number); return p[0] * 60 + p[1]; }
+  function fromMin(m){ return pad2(Math.floor(m / 60)) + ':' + pad2(m % 60); }
+  function slotTimes(slotId){
+    const s = slotOf(slotId);
+    const out = [];
+    if(!s.start || !s.end) return out;
+    for(let m = toMin(s.start); m <= toMin(s.end); m += 30) out.push(fromMin(m));
+    return out;
+  }
+  function isTimeInSlot(slotId, t){
+    const s = slotOf(slotId);
+    const v = String(t == null ? '' : t).trim();
+    if(!s.start || !s.end || !/^\d{2}:\d{2}$/.test(v)) return false;
+    const m = toMin(v);
+    return m >= toMin(s.start) && m <= toMin(s.end);
+  }
+  function normTime(slotId, t){
+    const v = String(t == null ? '' : t).trim();
+    if(isTimeInSlot(slotId, v)) return v;
+    return slotOf(slotId).time || '';
+  }
+  function apptTime(a){
+    const v = String(a && a.exactTime != null ? a.exactTime : '').trim();
+    if(/^\d{2}:\d{2}$/.test(v)) return v;
+    return slotOf(a && a.slotId).time || '';
+  }
+  function apptWhen(a){
+    const s = slotOf(a && a.slotId);
+    const t = apptTime(a);
+    return s.name + (t ? ' · ' + t : '');
+  }
+  function slotIdx(id){
+    for(let i = 0; i < SLOTS.length; i++){ if(SLOTS[i].id === id) return i; }
+    return 99;
+  }
+  function normSlots(s){
+    const o = {};
+    SLOT_IDS.forEach(function(id){ o[id] = !!(s && s[id]); });
+    return o;
+  }
+  function defaultOpenSlots(){ return normSlots({ lunch: true, afternoon: true, evening: true }); }
+  function slotsFrom(ids){
+    const o = {};
+    SLOT_IDS.forEach(function(id){ o[id] = ids.indexOf(id) >= 0; });
+    return o;
+  }
+  function normPreset(p){
+    const out = {};
+    for(let wd = 0; wd < 7; wd++){
+      const src = p ? p[wd] : null;
+      const arr = Array.isArray(src) ? src : [];
+      out[String(wd)] = SLOT_IDS.filter(function(id){ return arr.indexOf(id) >= 0; });
+    }
+    return out;
+  }
+  function lsGet(k){ try{ return window.localStorage.getItem(k); }catch(e){ return null; } }
+  function lsSet(k, v){ try{ window.localStorage.setItem(k, v); }catch(e){} }
+  function lsDel(k){ try{ window.localStorage.removeItem(k); }catch(e){} }
+  function normHandle(s){ return String(s == null ? '' : s).trim().toLowerCase(); }
+
+  /* ══════════ SHA-256 (WebCrypto 우선, 없으면 순수 JS) ══════════ */
+  const SHA_K = [
+    0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+    0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+    0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+    0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+    0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+    0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+    0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+    0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2
+  ];
+  function utf8Bytes(str){
+    const out = [];
+    for(let i = 0; i < str.length; i++){
+      let c = str.charCodeAt(i);
+      if(c >= 0xD800 && c <= 0xDBFF && i + 1 < str.length){
+        const c2 = str.charCodeAt(i + 1);
+        if(c2 >= 0xDC00 && c2 <= 0xDFFF){ c = 0x10000 + ((c - 0xD800) << 10) + (c2 - 0xDC00); i++; }
+      }
+      if(c < 0x80) out.push(c);
+      else if(c < 0x800) out.push(0xC0 | (c >> 6), 0x80 | (c & 63));
+      else if(c < 0x10000) out.push(0xE0 | (c >> 12), 0x80 | ((c >> 6) & 63), 0x80 | (c & 63));
+      else out.push(0xF0 | (c >> 18), 0x80 | ((c >> 12) & 63), 0x80 | ((c >> 6) & 63), 0x80 | (c & 63));
+    }
+    return out;
+  }
+  function rotr(x, n){ return (x >>> n) | (x << (32 - n)); }
+  function sha256HexSync(str){
+    const bytes = utf8Bytes(String(str == null ? '' : str));
+    const bitLen = bytes.length * 8;
+    const b = bytes.slice();
+    b.push(0x80);
+    while(b.length % 64 !== 56) b.push(0);
+    const hi = Math.floor(bitLen / 4294967296) >>> 0;
+    const lo = bitLen >>> 0;
+    b.push((hi >>> 24) & 255, (hi >>> 16) & 255, (hi >>> 8) & 255, hi & 255);
+    b.push((lo >>> 24) & 255, (lo >>> 16) & 255, (lo >>> 8) & 255, lo & 255);
+    const H = [0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19];
+    const w = new Array(64);
+    for(let off = 0; off < b.length; off += 64){
+      for(let i = 0; i < 16; i++){
+        w[i] = ((b[off + i * 4] << 24) | (b[off + i * 4 + 1] << 16) | (b[off + i * 4 + 2] << 8) | b[off + i * 4 + 3]) | 0;
+      }
+      for(let i = 16; i < 64; i++){
+        const s0 = rotr(w[i - 15], 7) ^ rotr(w[i - 15], 18) ^ (w[i - 15] >>> 3);
+        const s1 = rotr(w[i - 2], 17) ^ rotr(w[i - 2], 19) ^ (w[i - 2] >>> 10);
+        w[i] = (w[i - 16] + s0 + w[i - 7] + s1) | 0;
+      }
+      let a = H[0], bb = H[1], c = H[2], d = H[3], e = H[4], f = H[5], g = H[6], h = H[7];
+      for(let i = 0; i < 64; i++){
+        const S1 = rotr(e, 6) ^ rotr(e, 11) ^ rotr(e, 25);
+        const ch = (e & f) ^ (~e & g);
+        const t1 = (h + S1 + ch + SHA_K[i] + w[i]) | 0;
+        const S0 = rotr(a, 2) ^ rotr(a, 13) ^ rotr(a, 22);
+        const maj = (a & bb) ^ (a & c) ^ (bb & c);
+        const t2 = (S0 + maj) | 0;
+        h = g; g = f; f = e; e = (d + t1) | 0; d = c; c = bb; bb = a; a = (t1 + t2) | 0;
+      }
+      H[0] = (H[0] + a) | 0; H[1] = (H[1] + bb) | 0; H[2] = (H[2] + c) | 0; H[3] = (H[3] + d) | 0;
+      H[4] = (H[4] + e) | 0; H[5] = (H[5] + f) | 0; H[6] = (H[6] + g) | 0; H[7] = (H[7] + h) | 0;
+    }
+    let out = '';
+    for(let i = 0; i < 8; i++) out += ('00000000' + (H[i] >>> 0).toString(16)).slice(-8);
+    return out;
+  }
+  async function sha256Hex(str){
+    const s = String(str == null ? '' : str);
+    try {
+      if(typeof crypto !== 'undefined' && crypto && crypto.subtle && crypto.subtle.digest && typeof TextEncoder !== 'undefined'){
+        const data = new TextEncoder().encode(s);
+        const buf = await crypto.subtle.digest('SHA-256', data);
+        const arr = new Uint8Array(buf);
+        let out = '';
+        for(let i = 0; i < arr.length; i++) out += ('0' + arr[i].toString(16)).slice(-2);
+        return out;
+      }
+    } catch(e){}
+    return sha256HexSync(s);
+  }
+
+  /* ══════════ 상태 ══════════ */
+  function emptyState(){
+    return { users: {}, availability: {}, appointments: [], groups: [], members: [], notices: [], rsvps: [] };
+  }
+  let state = emptyState();
+  let session = null;   // { handle, displayName }
+  let ui = {
+    tab: 1,
+    months: {},
+    sel: {},
+    sheet: null,
+    calView: 'list',
+    pastOpen: false,
+    pastNoticeOpen: false,
+    friend: null,
+    friendNew: '',
+    group: null,
+    groupBusy: false,
+    noticeBusy: false,
+    groupDraft: { name: '', mode: 'normal' },
+    noticeDraft: { date: '', slotId: '', time: '', place: '', memo: '' },
+    auth: { mode: 'login', handle: '', name: '', pw: '', error: '', busy: false },
+    modalCb: null,
+    lastSync: null,
+    syncError: false,
+    errNotified: false
+  };
+
+  let syncing = false;
+  let remoteInitDone = false;
+  let lastWriteAt = 0;
+  let lastSig = '';
+  let entry = { invite: null, group: null };
+  let entryApplied = false;
+
+  function me(){ return session ? session.handle : ''; }
+  function displayName(h){
+    if(h === me() && session && session.displayName) return session.displayName;
+    const u = state.users[h];
+    return (u && u.displayName) ? u.displayName : (h || '');
+  }
+  function avatarChar(name){
+    const s = String(name == null ? '' : name).trim();
+    if(!s) return '🙂';
+    const ch = Array.from(s)[0];
+    return String(ch).toUpperCase();
+  }
+
+  function persist(){ lsSet(LS_CACHE, JSON.stringify(state)); }
+  function loadCache(){
+    const raw = lsGet(LS_CACHE);
+    if(!raw) return null;
+    try {
+      const s = JSON.parse(raw);
+      if(!s || typeof s !== 'object') return null;
+      return {
+        users: (s.users && typeof s.users === 'object') ? s.users : {},
+        availability: (s.availability && typeof s.availability === 'object') ? s.availability : {},
+        appointments: Array.isArray(s.appointments) ? s.appointments : [],
+        groups: Array.isArray(s.groups) ? s.groups : [],
+        members: Array.isArray(s.members) ? s.members : [],
+        notices: Array.isArray(s.notices) ? s.notices : [],
+        rsvps: Array.isArray(s.rsvps) ? s.rsvps : []
+      };
+    } catch(e){ return null; }
+  }
+  function saveSession(){ lsSet(LS_SESSION, JSON.stringify(session)); }
+  function loadSession(){
+    try {
+      const s = JSON.parse(lsGet(LS_SESSION) || 'null');
+      if(s && s.handle) return { handle: String(s.handle), displayName: String(s.displayName || s.handle) };
+    } catch(e){}
+    return null;
+  }
+
+  /* ══════════ Supabase REST (PostgREST) ══════════ */
+  function sbHeaders(prefer){
+    const h = {
+      'apikey': SUPABASE_ANON_KEY,
+      'Content-Type': 'application/json',
+      'Accept': 'application/json'
+    };
+    if(SB_KEY_IS_JWT) h['Authorization'] = 'Bearer ' + SUPABASE_ANON_KEY;
+    if(prefer) h['Prefer'] = prefer;
+    return h;
+  }
+  async function sb(method, path, body, prefer){
+    const res = await fetch(SB_URL + path, {
+      method: method,
+      headers: sbHeaders(prefer),
+      body: body === undefined ? undefined : JSON.stringify(body)
+    });
+    if(!res.ok){
+      let detail = '';
+      try { detail = await res.text(); } catch(e){}
+      const err = new Error('Supabase ' + res.status + ' ' + String(detail).slice(0, 300));
+      err.status = res.status;
+      throw err;
+    }
+    if(res.status === 204) return null;
+    const text = await res.text();
+    if(!text) return null;
+    try { return JSON.parse(text); } catch(e){ return null; }
+  }
+
+  function dbUser(r){
+    return { handle: String(r.handle), displayName: String(r.display_name || r.handle), preset: normPreset(r.preset), createdAt: r.created_at || null };
+  }
+  function dbAppt(r){
+    return {
+      id: String(r.id),
+      requester: String(r.requester),
+      addressee: String(r.addressee),
+      date: String(r.date).slice(0, 10),
+      slotId: String(r.slot_id),
+      exactTime: String(r.exact_time == null ? '' : r.exact_time),
+      place: String(r.place || ''),
+      memo: String(r.memo || ''),
+      status: r.status,
+      done: !!r.done,
+      createdAt: r.created_at || new Date().toISOString(),
+      respondedAt: r.responded_at || null
+    };
+  }
+  function dbGroup(r){
+    return { code: String(r.code), name: String(r.name || ''), mode: (r.mode === 'fixed' ? 'fixed' : 'normal'), owner: String(r.owner || ''), createdAt: r.created_at || new Date().toISOString() };
+  }
+  function dbMember(r){ return { groupCode: String(r.group_code), handle: String(r.handle), joinedAt: r.joined_at || null }; }
+  function dbNotice(r){
+    return {
+      id: String(r.id),
+      groupCode: String(r.group_code),
+      author: String(r.author),
+      date: r.date ? String(r.date).slice(0, 10) : '',
+      slotId: String(r.slot_id || ''),
+      exactTime: String(r.exact_time == null ? '' : r.exact_time),
+      place: String(r.place || ''),
+      memo: String(r.memo || ''),
+      createdAt: r.created_at || new Date().toISOString()
+    };
+  }
+  function dbRsvp(r){ return { noticeId: String(r.notice_id), handle: String(r.handle), status: (r.status === 'no' ? 'no' : 'yes'), respondedAt: r.responded_at || null }; }
+
+  async function remoteFetchAll(){
+    const results = await Promise.all([
+      sb('GET', '/rest/v1/yl_users?select=handle,display_name,preset,created_at'),
+      sb('GET', '/rest/v1/yl_availability?select=handle,date,is_open,slots'),
+      sb('GET', '/rest/v1/yl_appointments?select=id,requester,addressee,date,slot_id,exact_time,place,memo,status,done,created_at,responded_at&order=created_at.asc'),
+      sb('GET', '/rest/v1/yl_groups?select=code,name,mode,owner,created_at'),
+      sb('GET', '/rest/v1/yl_group_members?select=group_code,handle,joined_at'),
+      sb('GET', '/rest/v1/yl_group_notices?select=id,group_code,author,date,slot_id,exact_time,place,memo,created_at&order=created_at.asc'),
+      sb('GET', '/rest/v1/yl_group_rsvps?select=notice_id,handle,status,responded_at')
+    ]);
+    const fresh = emptyState();
+    (results[0] || []).forEach(function(r){ if(r && r.handle) fresh.users[String(r.handle)] = dbUser(r); });
+    (results[1] || []).forEach(function(r){
+      if(!r || !r.handle || !r.date) return;
+      const h = String(r.handle), d = String(r.date).slice(0, 10);
+      if(!fresh.availability[h]) fresh.availability[h] = {};
+      fresh.availability[h][d] = { open: !!r.is_open, slots: normSlots(r.slots) };
+    });
+    (results[2] || []).forEach(function(r){ if(r && r.id) fresh.appointments.push(dbAppt(r)); });
+    (results[3] || []).forEach(function(r){ if(r && r.code) fresh.groups.push(dbGroup(r)); });
+    (results[4] || []).forEach(function(r){ if(r && r.group_code && r.handle) fresh.members.push(dbMember(r)); });
+    (results[5] || []).forEach(function(r){ if(r && r.id) fresh.notices.push(dbNotice(r)); });
+    (results[6] || []).forEach(function(r){ if(r && r.notice_id && r.handle) fresh.rsvps.push(dbRsvp(r)); });
+    return fresh;
+  }
+
+  async function remoteUpsertAvail(rows){
+    await sb('POST', '/rest/v1/yl_availability?on_conflict=handle,date', rows, 'resolution=merge-duplicates,return=minimal');
+  }
+  async function remoteDeleteAvail(handle, date){
+    await sb('DELETE', '/rest/v1/yl_availability?handle=eq.' + encodeURIComponent(handle) + '&date=eq.' + encodeURIComponent(date));
+  }
+  async function remoteInsertAppt(draft){
+    const rows = await sb('POST', '/rest/v1/yl_appointments', [{
+      requester: draft.requester, addressee: draft.addressee, date: draft.date, slot_id: draft.slotId,
+      exact_time: draft.exactTime || '', place: draft.place, memo: draft.memo, status: 'pending', done: false
+    }], 'return=representation');
+    if(!rows || !rows[0]) throw new Error('빈 응답');
+    return dbAppt(rows[0]);
+  }
+  async function remotePatchAppt(id, patch){
+    const body = {};
+    if(patch.status !== undefined) body.status = patch.status;
+    if(patch.done !== undefined) body.done = patch.done;
+    if(patch.responded_at !== undefined) body.responded_at = patch.responded_at;
+    await sb('PATCH', '/rest/v1/yl_appointments?id=eq.' + encodeURIComponent(id), body, 'return=minimal');
+  }
+  async function remotePatchUserPreset(handle, preset){
+    await sb('PATCH', '/rest/v1/yl_users?handle=eq.' + encodeURIComponent(handle), { preset: preset }, 'return=minimal');
+  }
+  async function remoteInsertGroup(row){
+    const rows = await sb('POST', '/rest/v1/yl_groups', [row], 'return=representation');
+    if(!rows || !rows[0]) throw new Error('빈 응답');
+    return dbGroup(rows[0]);
+  }
+  async function remoteDeleteGroup(code){
+    await sb('DELETE', '/rest/v1/yl_groups?code=eq.' + encodeURIComponent(code));
+  }
+  async function remoteInsertMember(code, handle){
+    await sb('POST', '/rest/v1/yl_group_members', [{ group_code: code, handle: handle }], 'return=minimal');
+  }
+  async function remoteDeleteMember(code, handle){
+    await sb('DELETE', '/rest/v1/yl_group_members?group_code=eq.' + encodeURIComponent(code) + '&handle=eq.' + encodeURIComponent(handle));
+  }
+  async function remoteInsertNotice(row){
+    const rows = await sb('POST', '/rest/v1/yl_group_notices', [row], 'return=representation');
+    if(!rows || !rows[0]) throw new Error('빈 응답');
+    return dbNotice(rows[0]);
+  }
+  async function remoteDeleteNotice(id){
+    await sb('DELETE', '/rest/v1/yl_group_notices?id=eq.' + encodeURIComponent(id));
+  }
+  async function remoteUpsertRsvp(noticeId, handle, status){
+    await sb('POST', '/rest/v1/yl_group_rsvps?on_conflict=notice_id,handle',
+      [{ notice_id: noticeId, handle: handle, status: status, responded_at: new Date().toISOString() }],
+      'resolution=merge-duplicates,return=minimal');
+  }
+  async function remoteDeleteRsvp(noticeId, handle){
+    await sb('DELETE', '/rest/v1/yl_group_rsvps?notice_id=eq.' + encodeURIComponent(noticeId) + '&handle=eq.' + encodeURIComponent(handle));
+  }
+
+  /* ══════════ 파생 데이터 ══════════ */
+  function availOf(handle){ return state.availability[handle] || {}; }
+  function sortAppt(a, b){
+    if(a.date !== b.date) return a.date < b.date ? -1 : 1;
+    const si = slotIdx(a.slotId) - slotIdx(b.slotId);
+    if(si !== 0) return si;
+    return String(apptTime(a)).localeCompare(String(apptTime(b)));
+  }
+  function findAppt(id){
+    for(let i = 0; i < state.appointments.length; i++){ if(state.appointments[i].id === id) return state.appointments[i]; }
+    return null;
+  }
+  function incomingPending(){
+    return state.appointments.filter(function(a){ return a.addressee === me() && a.status === 'pending'; }).sort(sortAppt);
+  }
+  function outgoingPending(){
+    return state.appointments.filter(function(a){ return a.requester === me() && a.status === 'pending'; }).sort(sortAppt);
+  }
+  function passedMine(){
+    return state.appointments.filter(function(a){ return a.status === 'passed' && (a.requester === me() || a.addressee === me()); })
+      .sort(function(a, b){ return String(b.respondedAt || b.createdAt || '').localeCompare(String(a.respondedAt || a.createdAt || '')); });
+  }
+  function myPendingAll(){
+    return state.appointments.filter(function(a){ return a.status === 'pending' && (a.requester === me() || a.addressee === me()); }).sort(sortAppt);
+  }
+  function apptOther(a){ return a.requester === me() ? a.addressee : a.requester; }
+  function apptTitle(a){ const s = slotOf(a.slotId); return displayName(apptOther(a)) + ' · ' + s.name + ' 약속'; }
+  function myAcceptedUpcoming(){
+    return state.appointments.filter(function(a){
+      return a.status === 'accepted' && !a.done && (a.requester === me() || a.addressee === me()) && a.date >= TODAY_STR;
+    }).sort(sortAppt);
+  }
+  function myAcceptedPast(){
+    return state.appointments.filter(function(a){
+      return a.status === 'accepted' && (a.done || a.date < TODAY_STR) && (a.requester === me() || a.addressee === me());
+    }).sort(function(a, b){
+      if(a.date !== b.date) return a.date < b.date ? 1 : -1;
+      return slotIdx(b.slotId) - slotIdx(a.slotId);
+    });
+  }
+  function groupById(code){
+    for(let i = 0; i < state.groups.length; i++){ if(state.groups[i].code === code) return state.groups[i]; }
+    return null;
+  }
+  function isMember(code, handle){
+    return state.members.some(function(m){ return m.groupCode === code && m.handle === handle; });
+  }
+  function groupMembers(code){
+    return state.members.filter(function(m){ return m.groupCode === code; }).map(function(m){ return m.handle; });
+  }
+  function myGroupCodes(){
+    return state.members.filter(function(m){ return m.handle === me(); }).map(function(m){ return m.groupCode; });
+  }
+  function myGroups(){
+    const codes = myGroupCodes();
+    return state.groups.filter(function(g){ return codes.indexOf(g.code) >= 0; })
+      .sort(function(a, b){ return String(a.createdAt || '').localeCompare(String(b.createdAt || '')); });
+  }
+  function findNotice(id){
+    for(let i = 0; i < state.notices.length; i++){ if(state.notices[i].id === id) return state.notices[i]; }
+    return null;
+  }
+  function groupNotices(code){
+    return state.notices.filter(function(n){ return n.groupCode === code; }).sort(function(a, b){
+      const ad = a.date || '9999-99-99', bd = b.date || '9999-99-99';
+      if(ad !== bd) return ad < bd ? -1 : 1;
+      return String(a.createdAt).localeCompare(String(b.createdAt));
+    });
+  }
+  function rsvpFor(noticeId, handle){
+    for(let i = 0; i < state.rsvps.length; i++){ if(state.rsvps[i].noticeId === noticeId && state.rsvps[i].handle === handle) return state.rsvps[i].status; }
+    return null;
+  }
+  function findRsvp(noticeId, handle){
+    for(let i = 0; i < state.rsvps.length; i++){ if(state.rsvps[i].noticeId === noticeId && state.rsvps[i].handle === handle) return state.rsvps[i]; }
+    return null;
+  }
+  // 공지에 대한 '실제 반영' 응답: 일반 모임은 미응답이면 none, 고정 모임은 불참이 아니면 기본 참석(yes)
+  function effectiveRsvp(n, handle){
+    const g = groupById(n.groupCode);
+    if(!g) return 'none';
+    const r = rsvpFor(n.id, handle);
+    if(g.mode === 'fixed') return (r === 'no') ? 'no' : 'yes';
+    return r || 'none';
+  }
+  function rsvpTally(n){
+    const members = groupMembers(n.groupCode);
+    const yes = [], no = [], none = [];
+    members.forEach(function(h){
+      const e = effectiveRsvp(n, h);
+      if(e === 'yes') yes.push(h);
+      else if(e === 'no') no.push(h);
+      else none.push(h);
+    });
+    return { yes: yes, no: no, none: none, total: members.length };
+  }
+
+  /* ── 바쁜 시간(이중 약속 마감) 판정: 확정된 1:1 약속 + 참석으로 응답한 모임 공지 ── */
+  function busySlot(handle, date, slotId, opts){
+    opts = opts || {};
+    for(let i = 0; i < state.appointments.length; i++){
+      const a = state.appointments[i];
+      if(opts.exceptApptId && a.id === opts.exceptApptId) continue;
+      if(a.status !== 'accepted' || a.date !== date || a.slotId !== slotId) continue;
+      if(a.requester === handle || a.addressee === handle){
+        const other = a.requester === handle ? a.addressee : a.requester;
+        return { kind: 'appt', appt: a, name: other, exact: apptTime(a), done: !!a.done, short: displayName(other), label: displayName(other) + ' 님과의 약속' };
+      }
+    }
+    for(let j = 0; j < state.notices.length; j++){
+      const n = state.notices[j];
+      if(opts.exceptNoticeId && n.id === opts.exceptNoticeId) continue;
+      if(!n.date || n.date !== date || n.slotId !== slotId) continue;
+      if(!isMember(n.groupCode, handle)) continue;
+      if(effectiveRsvp(n, handle) === 'yes'){
+        const g = groupById(n.groupCode);
+        const gname = g ? g.name : '모임';
+        return { kind: 'group', notice: n, name: gname, exact: n.exactTime || slotOf(n.slotId).time || '', done: false, short: gname, label: gname + ' 모임' };
+      }
+    }
+    return null;
+  }
+  function hasBusyOn(handle, date){
+    for(let i = 0; i < SLOT_IDS.length; i++){ if(busySlot(handle, date, SLOT_IDS[i])) return true; }
+    return false;
+  }
+  function incomingPendingOn(date, slotId){
+    for(let i = 0; i < state.appointments.length; i++){
+      const a = state.appointments[i];
+      if(a.addressee === me() && a.status === 'pending' && a.date === date && (slotId == null || a.slotId === slotId)) return a;
+    }
+    return null;
+  }
+  function incomingPendingOnDate(date){
+    return state.appointments.filter(function(a){ return a.addressee === me() && a.status === 'pending' && a.date === date; }).length;
+  }
+  function myPendingOutOn(friend, date){
+    return state.appointments.some(function(a){ return a.requester === me() && a.addressee === friend && a.date === date && a.status === 'pending'; });
+  }
+  function myPendingOnDate(date){
+    return state.appointments.some(function(a){ return a.status === 'pending' && a.date === date && (a.requester === me() || a.addressee === me()); });
+  }
+  function slotPossible(handle, date, slotId){
+    const av = availOf(handle)[date];
+    if(!av || !av.open || !av.slots || !av.slots[slotId]) return false;
+    if(busySlot(handle, date, slotId)) return false;
+    return true;
+  }
+  function groupDayInfo(code, dateStr){
+    const members = groupMembers(code);
+    const M = members.length;
+    const per = {};
+    let best = 0;
+    const allSlots = [];
+    SLOT_IDS.forEach(function(sid){
+      const arr = members.filter(function(h){ return slotPossible(h, dateStr, sid); });
+      per[sid] = arr;
+      if(arr.length > best) best = arr.length;
+      if(M > 0 && arr.length === M) allSlots.push(sid);
+    });
+    return { M: M, per: per, best: best, all: allSlots.length > 0, allSlots: allSlots };
+  }
+  function myGroupMeetups(){
+    const out = [];
+    myGroupCodes().forEach(function(code){
+      const g = groupById(code);
+      if(!g) return;
+      groupNotices(code).forEach(function(n){
+        if(!n.date || n.date < TODAY_STR) return;
+        if(effectiveRsvp(n, me()) === 'yes') out.push({ group: g, notice: n });
+      });
+    });
+    out.sort(function(a, b){
+      if(a.notice.date !== b.notice.date) return a.notice.date < b.notice.date ? -1 : 1;
+      return slotIdx(a.notice.slotId) - slotIdx(b.notice.slotId);
+    });
+    return out;
+  }
+
+  /* ══════════ 링크 ══════════ */
+  function baseUrl(){ return String(window.location.href).split('?')[0].split('#')[0]; }
+  function inviteUrl(handle){ return baseUrl() + '?invite=' + encodeURIComponent(handle); }
+  function groupUrl(code){ return baseUrl() + '?group=' + encodeURIComponent(code); }
+
+  /* ══════════ 최근 친구 ══════════ */
+  function recentFriends(){
+    const meH = me();
+    const out = [];
+    function add(h){ if(h && h !== meH && out.indexOf(h) < 0) out.push(h); }
+    try {
+      const arr = JSON.parse(lsGet(LS_FRIENDS) || '[]');
+      if(Array.isArray(arr)) arr.forEach(add);
+    } catch(e){}
+    state.appointments.forEach(function(a){
+      if(a.requester === meH) add(a.addressee);
+      else if(a.addressee === meH) add(a.requester);
+    });
+    myGroupCodes().forEach(function(code){ groupMembers(code).forEach(add); });
+    return out.slice(0, 8);
+  }
+  function rememberFriend(h){
+    if(!h) return;
+    try {
+      const arr = JSON.parse(lsGet(LS_FRIENDS) || '[]');
+      const next = [h].concat(Array.isArray(arr) ? arr.filter(function(x){ return x !== h; }) : []).slice(0, 8);
+      lsSet(LS_FRIENDS, JSON.stringify(next));
+    } catch(e){}
+  }
+
+  /* ══════════ 달 · 선택 날짜 ══════════ */
+  function monthOf(key){
+    if(!ui.months[key]) ui.months[key] = { y: TODAY.getFullYear(), m: TODAY.getMonth() };
+    return ui.months[key];
+  }
+  function getSel(key){
+    if(!ui.sel[key]){
+      if(key === 'cal'){
+        const up = myAcceptedUpcoming();
+        const pick = up.length ? up[0].date : TODAY_STR;
+        ui.sel[key] = pick;
+        if(!ui.months[key]){ const pd = parseYmd(pick); ui.months[key] = { y: pd.getFullYear(), m: pd.getMonth() }; }
+      } else {
+        ui.sel[key] = TODAY_STR;
+      }
+    }
+    return ui.sel[key];
+  }
+  function monthKeyForTab(){
+    if(ui.tab === 1) return 'mine';
+    if(ui.tab === 2) return ui.friend ? 'friend' : null;
+    if(ui.tab === 3) return ui.group ? 'group' : null;
+    if(ui.tab === 4) return 'cal';
+    return null;
+  }
+  function selKeyForTab(){
+    if(ui.tab === 1) return 'mine';
+    if(ui.tab === 3) return ui.group ? 'group' : null;
+    if(ui.tab === 4) return 'cal';
+    return null;
+  }
+  function shiftMonth(delta){
+    const tabKey = monthKeyForTab();
+    if(!tabKey) return;
+    const md = monthOf(tabKey);
+    const nd = new Date(md.y, md.m + delta, 1);
+    md.y = nd.getFullYear();
+    md.m = nd.getMonth();
+    const sk = selKeyForTab();
+    if(sk){
+      const s = ui.sel[sk];
+      const sd = s ? parseYmd(s) : null;
+      if(!sd || sd.getFullYear() !== md.y || sd.getMonth() !== md.m){
+        ui.sel[sk] = (TODAY.getFullYear() === md.y && TODAY.getMonth() === md.m) ? TODAY_STR : ymd(new Date(md.y, md.m, 1));
+      }
+    }
+    render(true);
+  }
+
+  /* ══════════ 달력 HTML (내 캘린더 · 친구 · 내 약속) ══════════ */
+  function calendarHTML(y, m, kind){
+    const first = new Date(y, m, 1);
+    const startWd = first.getDay();
+    const daysInMonth = new Date(y, m + 1, 0).getDate();
+    const meH = me();
+    let selDate = null;
+    if(kind === 'mine') selDate = getSel('mine');
+    else if(kind === 'cal') selDate = getSel('cal');
+    const who = kind === 'friend' ? ui.friend : meH;
+    const avWho = availOf(who);
+
+    let cells = '';
+    for(let i = 0; i < startWd; i++) cells += '<span class="cal-blank"></span>';
+
+    for(let day = 1; day <= daysInMonth; day++){
+      const dt = new Date(y, m, day);
+      const k = ymd(dt);
+      const e = avWho[k];
+      const isOpen = !!(e && e.open);
+      const isRest = !!(e && !e.open);
+      const isPast = k < TODAY_STR;
+      const isToday = k === TODAY_STR;
+      const cls = ['cal-cell'];
+      let act = '';
+      let disabled = false;
+      let mk = '';
+
+      if(kind === 'friend'){
+        act = 'open-sheet';
+        if(isPast){ cls.push('is-past', 'is-closed'); disabled = true; }
+        else if(isOpen) cls.push('is-open');
+        else if(isRest) cls.push('is-rest');
+        else { cls.push('is-closed'); disabled = true; }
+        const fBusy = hasBusyOn(who, k);
+        const fPend = myPendingOutOn(who, k);
+        mk = '<span class="mk">' + (isRest ? '<span class="moon">🌙</span>' : '') +
+          (fBusy ? '<i class="dot conf"></i>' : '') + (fPend ? '<i class="dot pen"></i>' : '') + '</span>';
+      } else {
+        if(isOpen) cls.push('is-open');
+        else if(isRest) cls.push('is-rest');
+        else cls.push('is-closed');
+        if(isPast) cls.push('is-past');
+        const base = isRest ? '<span class="moon">🌙</span>'
+          : (isOpen ? '<span class="pips">' + SLOTS.map(function(s){
+              return '<i class="pip' + (e.slots && e.slots[s.id] ? ' on' : '') + '"></i>';
+            }).join('') + '</span>' : '');
+        if(kind === 'mine'){
+          act = 'pick-mine-date';
+          const hasConf = hasBusyOn(meH, k);
+          const hasPend = incomingPendingOnDate(k) > 0;
+          mk = '<span class="mk">' + base + (hasConf ? '<i class="dot conf"></i>' : '') + (hasPend ? '<i class="dot pen"></i>' : '') + '</span>';
+        } else {
+          act = 'pick-cal-date';
+          const hasConf = state.appointments.some(function(a){ return a.date === k && a.status === 'accepted' && !a.done && (a.requester === meH || a.addressee === meH); });
+          const hasPend = myPendingOnDate(k);
+          const hasDone = state.appointments.some(function(a){ return a.date === k && a.status === 'accepted' && a.done && (a.requester === meH || a.addressee === meH); });
+          mk = '<span class="mk">' + base + (hasConf ? '<i class="dot conf"></i>' : '') + (hasPend ? '<i class="dot pen"></i>' : '') + (hasDone ? '<i class="dot done"></i>' : '') + '</span>';
+        }
+      }
+      if(isToday) cls.push('is-today');
+      if(selDate === k) cls.push('is-sel');
+
+      const aria = (m + 1) + '월 ' + day + '일 ' + WD[dt.getDay()] + '요일' +
+        (isOpen ? ' 열림' : (isRest ? ' 쉬는 날' : ' 안 정함')) +
+        (kind === 'friend' && hasBusyOn(who, k) ? ' 약속 있음' : '') + (isToday ? ' 오늘' : '');
+
+      cells += '<button type="button" class="' + cls.join(' ') + '" data-act="' + act + '" data-date="' + k + '"' +
+        (disabled ? ' disabled' : '') + ' aria-label="' + esc(aria) + '">' +
+        '<span class="d">' + day + '</span>' + mk + '</button>';
+    }
+    const tail = (7 - ((startWd + daysInMonth) % 7)) % 7;
+    for(let i = 0; i < tail; i++) cells += '<span class="cal-blank"></span>';
+
+    return '<div class="cal-head">' +
+      '<button type="button" class="nav-btn" data-act="prev-month" aria-label="이전 달">‹</button>' +
+      '<div class="cal-title">' + y + '년 ' + (m + 1) + '월</div>' +
+      '<button type="button" class="nav-btn" data-act="next-month" aria-label="다음 달">›</button>' +
+    '</div>' +
+    '<div class="week-row">' + WD.map(function(w, i){
+      return '<span class="' + (i === 0 ? 'sun' : (i === 6 ? 'sat' : '')) + '">' + w + '</span>';
+    }).join('') + '</div>' +
+    '<div class="cal-grid">' + cells + '</div>';
+  }
+
+  /* ══════════ 내 캘린더 탭 ══════════ */
+  function mineMonthStats(md){
+    let open = 0, rest = 0;
+    const av = availOf(me());
+    Object.keys(av).forEach(function(k){
+      const d = parseYmd(k);
+      if(d.getFullYear() === md.y && d.getMonth() === md.m){
+        if(av[k].open) open++; else rest++;
+      }
+    });
+    return { open: open, rest: rest, pending: incomingPending().length, confirmed: myAcceptedUpcoming().length };
+  }
+
+  function mySlotState(date, s){
+    const meH = me();
+    const b = busySlot(meH, date, s.id);
+    if(b){
+      const sub = b.kind === 'appt'
+        ? (displayName(b.name) + ' · ' + (b.exact || ''))
+        : (b.short + ' 모임' + (b.exact ? ' ' + b.exact : ''));
+      return { st: 'confirmed', badge: '약속 있음(마감)', dis: true, on: true, exact: b.exact || '', sub: sub };
+    }
+    const p = incomingPendingOn(date, s.id);
+    if(p) return { st: 'pending', badge: '승인 대기', dis: true, on: true, exact: apptTime(p), sub: displayName(p.requester) + ' 신청' };
+    const e = availOf(meH)[date];
+    if(e && e.open && e.slots && e.slots[s.id]) return { st: 'open', badge: '열림', dis: false, on: true, exact: '', sub: '기본 ' + s.time };
+    return { st: 'personal', badge: '닫힘', dis: false, on: false, exact: '', sub: '기본 ' + s.time };
+  }
+
+  function hostPanelHTML(selDate){
+    const meH = me();
+    const e = availOf(meH)[selDate];
+    const isOpen = !!(e && e.open);
+    const isRest = !!(e && !e.open);
+    const isPast = selDate < TODAY_STR;
+    const isToday = selDate === TODAY_STR;
+    const statusPill = isOpen
+      ? '<span class="pill pill-open">☀️ 열려 있음</span>'
+      : (isRest ? '<span class="pill pill-rest">🌙 쉬는 날</span>' : '<span class="pill pill-rest">아직 안 정함</span>');
+
+    if(isPast){
+      return '<div class="host-panel" id="hostPanel">' +
+        '<div class="hp-head"><div class="hp-date"><b>' + fmtMD(selDate) + '</b></div>' + statusPill + '</div>' +
+        '<p class="hint">지난 날짜는 바꿀 수 없어요.</p>' +
+      '</div>';
+    }
+
+    const busyCount = SLOT_IDS.filter(function(id){ return !!busySlot(meH, selDate, id); }).length;
+    const grid = SLOTS.map(function(s){
+      const stt = mySlotState(selDate, s);
+      const dis = stt.dis || (!isOpen && stt.st !== 'confirmed' && stt.st !== 'pending');
+      const right = dis ? '' : '<span class="mini-sw ' + (stt.on ? 'on' : '') + '"></span>';
+      const aria = s.name + ' ' + s.range + ' · ' + stt.badge + (stt.exact ? ' · ' + stt.exact : '');
+      return '<button type="button" class="slot-card host st-' + stt.st + '" data-act="toggle-slot" data-slot="' + s.id + '"' +
+        (dis ? ' disabled' : '') + ' aria-pressed="' + (stt.on ? 'true' : 'false') + '" aria-label="' + esc(aria) + '">' +
+        '<span class="sc-top"><span class="sc-emoji">' + s.emoji + '</span><span class="bdg bdg-' + stt.st + '">' + stt.badge + '</span></span>' +
+        '<span class="sc-time"><b>' + esc(s.name) + '</b>' + (stt.exact ? '<span class="sc-exact">' + esc(stt.exact) + '</span>' : '') + '</span>' +
+        '<span class="sc-range">' + esc(s.range) + '</span>' +
+        '<span class="sc-bottom"><span class="sc-def">' + esc(stt.sub) + '</span>' + right + '</span>' +
+      '</button>';
+    }).join('');
+
+    let hint = '';
+    if(isOpen){
+      hint = '카드를 누르면 그 시간대를 <b>열림</b> ↔ <b>닫힘</b>으로 바꿔요. 친구가 신청하면 <b>승인 대기</b>, 수락하면 <b>약속 있음(마감)</b>으로 잠겨요.';
+    } else if(isRest){
+      hint = '쉬는 날이에요. 이날 열려면 <b>이날 열어두기</b>를 눌러요. 아무것도 없는 날로 되돌리려면 <b>정하지 않음으로 비우기</b>.';
+    } else {
+      hint = '아직 안 정한 날이에요. <b>이날 열어두기</b>를 누르면 점심·오후·저녁·밤이 기본으로 열려요.';
+    }
+
+    const clearBtn = e
+      ? '<button type="button" class="clear-day" data-act="clear-day" aria-label="' + esc(fmtMD(selDate)) + '을 아무것도 없는 날로 비우기">↩️ 정하지 않음으로 비우기</button>'
+      : '';
+
+    return '<div class="host-panel" id="hostPanel">' +
+      '<div class="hp-head">' +
+        '<div class="hp-date"><b>' + fmtMD(selDate) + '</b>' + (isToday ? '<span class="pill pill-today">오늘</span>' : '') + '</div>' +
+        statusPill +
+      '</div>' +
+      (busyCount ? '<p class="hp-note">이 날 <b>확정 약속 ' + busyCount + '건</b>이 있어요. 그 시간대는 다른 신청을 받지 않아요.</p>' : '') +
+      '<button type="button" class="toggle-day ' + (isOpen ? 'td-close' : 'td-open') + '" data-act="toggle-day">' +
+        (isOpen ? '🌙 이날 쉬는 날로 닫기' : '☀️ 이 날 열어두기') +
+      '</button>' +
+      (isOpen ? '<div class="slot-grid">' + grid + '</div>' : (busyCount ? '<div class="slot-grid">' + grid + '</div>' : '')) +
+      clearBtn +
+      '<p class="hint" style="margin-top:10px">' + hint + '</p>' +
+    '</div>';
+  }
+
+  function presetOf(handle){
+    const u = state.users[handle];
+    return normPreset(u && u.preset);
+  }
+  function presetCardHTML(){
+    const pr = presetOf(me());
+    const order = [1, 2, 3, 4, 5, 6, 0];
+    return '<div class="card" id="presetCard">' +
+      '<div class="card-title">⏰ 요일 프리셋 <span class="card-sub">한 번 정해두면 한 달을 한 번에</span></div>' +
+      '<div class="preset-list">' + order.map(function(wd){
+        const on = pr[String(wd)];
+        return '<div class="preset-row" data-wd="' + wd + '">' +
+          '<b class="pr-day' + (wd === 0 ? ' sun' : (wd === 6 ? ' sat' : '')) + '">' + WD[wd] + '</b>' +
+          '<div class="preset-chips">' + SLOTS.map(function(s){
+            const isOn = on.indexOf(s.id) >= 0;
+            return '<button type="button" class="pchip' + (isOn ? ' on' : '') + '" data-act="preset-toggle" data-wd="' + wd + '" data-slot="' + s.id + '" aria-pressed="' + (isOn ? 'true' : 'false') + '" aria-label="' + esc(WD[wd] + '요일 ' + s.name + ' 프리셋') + '">' + s.emoji + ' ' + esc(s.name) + '</button>';
+          }).join('') + '</div>' +
+        '</div>';
+      }).join('') + '</div>' +
+      '<div class="preset-actions">' +
+        '<button type="button" class="pr-apply" data-act="apply-preset" data-target="this">이번 달에 프리셋 적용</button>' +
+        '<button type="button" class="pr-apply" data-act="apply-preset" data-target="next">다음 달에 프리셋 적용</button>' +
+      '</div>' +
+      '<p class="hint"><b>확정 약속이 있는 날</b>과 <b>쉬는 날(🌙)</b>은 건드리지 않아요.</p>' +
+    '</div>';
+  }
+
+  function renderMyCalendar(){
+    const md = monthOf('mine');
+    const st = mineMonthStats(md);
+    const sel = getSel('mine');
+    const inc = incomingPending();
+    return '<h1 class="page-title">내 캘린더</h1>' +
+      '<p class="page-desc">기본값은 <b>아직 안 정함</b>이에요. 열어둔 날·시간대에만 친구가 신청할 수 있고, <b>🌙 쉬는 날</b>은 모두에게 닫혀요.</p>' +
+      '<div class="stat-row four">' +
+        '<div class="stat s-open"><b>' + st.open + '</b><span>열린 날</span></div>' +
+        '<div class="stat s-rest"><b>' + st.rest + '</b><span>쉬는 날</span></div>' +
+        '<div class="stat s-pend"><b>' + st.pending + '</b><span>받은 신청</span></div>' +
+        '<div class="stat s-conf"><b>' + st.confirmed + '</b><span>확정 약속</span></div>' +
+      '</div>' +
+      (inc.length
+        ? '<button type="button" class="alert-card" data-act="goto-tab" data-tab="2"><span class="al-ico">💌</span><span class="al-main"><b>받은 약속 신청 ' + inc.length + '건</b><span>눌러서 확인하고 수락·패스해요</span></span><span class="al-go">보기 ›</span></button>'
+        : '') +
+      '<div class="card cal-card">' + calendarHTML(md.y, md.m, 'mine') +
+        '<div class="legend">' +
+          '<span class="lg"><i class="dot open"></i>열린 날</span>' +
+          '<span class="lg"><span class="moon-lg">🌙</span>쉬는 날</span>' +
+          '<span class="lg"><i class="dot none"></i>안 정함</span>' +
+          '<span class="lg"><i class="dot conf"></i>약속 있음</span>' +
+          '<span class="lg"><i class="dot pen"></i>승인 대기</span>' +
+        '</div>' +
+      '</div>' +
+      presetCardHTML() +
+      hostPanelHTML(sel);
+  }
+
+  /* ══════════ 1:1 약속 탭 ══════════ */
+  function friendSlotState(date, slotId){
+    const friend = ui.friend, meH = me();
+    const fb = busySlot(friend, date, slotId);
+    if(fb){
+      const sub = fb.kind === 'appt' ? ('약속 ' + (fb.exact || '')) : (fb.short + ' 모임');
+      return { st: 'confirmed', badge: '약속 있음(마감)', dis: true, sub: sub };
+    }
+    const mine = busySlot(meH, date, slotId);
+    if(mine){
+      const sub = mine.kind === 'appt' ? (displayName(mine.name) + ' · ' + mine.exact) : (mine.short + ' 모임');
+      return { st: 'blocked', badge: '내 약속 있음(마감)', dis: true, sub: sub };
+    }
+    const pendOut = state.appointments.some(function(a){
+      return a.requester === meH && a.addressee === friend && a.date === date && a.slotId === slotId && a.status === 'pending';
+    });
+    if(pendOut) return { st: 'pending', badge: '승인 대기', dis: true, sub: '보낸 신청 있음' };
+    let pendIn = null;
+    for(let i = 0; i < state.appointments.length; i++){
+      const a = state.appointments[i];
+      if(a.addressee === friend && a.date === date && a.slotId === slotId && a.status === 'pending'){ pendIn = a; break; }
+    }
+    if(pendIn) return { st: 'pending', badge: '승인 대기', dis: true, sub: displayName(pendIn.requester) + ' 신청' };
+    const e = availOf(friend)[date];
+    if(e && e.open && e.slots && e.slots[slotId]) return { st: 'open', badge: '열림', dis: false, sub: '기본 ' + slotOf(slotId).time };
+    return { st: 'personal', badge: '닫힘', dis: true, sub: '기본 ' + slotOf(slotId).time };
+  }
+
+  function recentFriendsHTML(){
+    const list = recentFriends();
+    if(!list.length) return '';
+    return '<div class="recent-friends" aria-label="최근 친구">' + list.map(function(h){
+      return '<button type="button" class="rf-chip' + (ui.friend === h ? ' on' : '') + '" data-act="open-friend" data-handle="' + esc(h) + '">' + esc(displayName(h)) + ' <span>@' + esc(h) + '</span></button>';
+    }).join('') + '</div>';
+  }
+
+  function renderOneOnOne(){
+    const inc = incomingPending();
+    const out = outgoingPending();
+    const passed = passedMine();
+    const friend = ui.friend;
+    let html = '<h1 class="page-title">1:1 약속</h1>' +
+      '<p class="page-desc">친구가 <b>열어둔 날</b>에 30분 단위로 시간을 골라 신청해요. 친구도 내 열린 날에 신청할 수 있는 <b>양방향</b>이에요.</p>';
+
+    if(inc.length){
+      html += '<div class="sec-title">💌 받은 신청<i class="cnt">' + inc.length + '</i></div>' +
+        inc.map(function(a){ return apptCard(a, 'in'); }).join('');
+    }
+
+    html += '<div class="card">' +
+      '<div class="card-title">🔗 내 초대 링크</div>' +
+      '<div class="linkbox"><span id="inviteLink">' + esc(inviteUrl(me())) + '</span><button type="button" class="btn-copy" data-act="copy" data-text="' + esc(inviteUrl(me())) + '" data-copy-msg="초대 링크를 복사했어요 📋">복사</button></div>' +
+      '<p class="hint">카톡으로 보내면, 친구가 이 링크를 열고 내 열린 날을 보고 바로 약속을 신청할 수 있어요.</p>' +
+      '<div class="friend-form">' +
+        '<input id="inFriendHandle" type="text" autocapitalize="off" autocomplete="off" maxlength="20" placeholder="친구 아이디를 입력해 달력 열기" value="' + esc(ui.friendNew) + '" aria-label="친구 아이디">' +
+        '<button type="button" class="btn-open" data-act="open-friend">열기</button>' +
+      '</div>' +
+      recentFriendsHTML() +
+    '</div>';
+
+    if(friend){
+      const fmd = monthOf('friend');
+      const fname = displayName(friend);
+      html += '<div class="card cal-card" id="friendCalCard">' +
+        '<div class="fb-head"><div><b class="fb-name">' + esc(fname) + ' 님의 열린 날</b><span class="fb-handle">@' + esc(friend) + '</span></div>' +
+        '<button type="button" class="fb-close" data-act="close-friend" aria-label="친구 달력 닫기">✕</button></div>' +
+        calendarHTML(fmd.y, fmd.m, 'friend') +
+        '<div class="legend">' +
+          '<span class="lg"><i class="dot open"></i>열린 날</span>' +
+          '<span class="lg"><span class="moon-lg">🌙</span>쉬는 날</span>' +
+          '<span class="lg"><i class="dot none"></i>안 정함</span>' +
+          '<span class="lg"><i class="dot conf"></i>약속 있음</span>' +
+          '<span class="lg"><i class="dot pen"></i>보낸 신청</span>' +
+        '</div>' +
+        '<p class="hint">초록색으로 <b>열린 날</b>을 누르면 시간대와 정확한 시간을 골라 신청할 수 있어요.</p>' +
+      '</div>';
+    } else {
+      html += '<div class="empty small"><span class="big">👀</span>친구 아이디를 입력하거나 초대 링크를 받으면<br>여기에 <b>친구의 열린 날</b>이 나타나요.</div>';
+    }
+
+    if(out.length){
+      html += '<div class="sec-title">⏳ 답을 기다리는 신청<i class="cnt cnt-soft">' + out.length + '</i></div>' +
+        out.map(function(a){ return apptCard(a, 'out'); }).join('');
+    }
+    if(passed.length){
+      html += '<div class="sec-title">🌙 패스된 신청<i class="cnt cnt-soft">' + passed.length + '</i></div>' +
+        passed.map(function(a){ return apptCard(a, a.requester === me() ? 'out' : 'in'); }).join('');
+    }
+    return html;
+  }
+
+  /* ══════════ 약속 카드 ══════════ */
+  function apptCard(a, dir){
+    const s = slotOf(a.slotId);
+    const isPend = a.status === 'pending';
+    const isAcc = a.status === 'accepted';
+    const isDone = isAcc && a.done;
+    const pill = isPend ? '<span class="pill pill-pend">승인 대기</span>'
+      : (isAcc ? (isDone ? '<span class="pill pill-done">✓ 완료</span>' : '<span class="pill pill-conf">약속 확정</span>')
+      : (a.status === 'passed' ? '<span class="pill pill-rest">정중히 패스</span>' : '<span class="pill pill-rest">취소됨</span>'));
+    const ava = '<span class="bk-ava" aria-hidden="true">' + esc(avatarChar(displayName(apptOther(a)))) + '</span>';
+
+    let actions = '';
+    if(isPend && dir === 'in'){
+      actions = '<button type="button" class="btn-ghost btn-accent" data-act="accept" data-id="' + esc(a.id) + '">✓ 수락하기</button>' +
+                '<button type="button" class="btn-ghost" data-act="pass" data-id="' + esc(a.id) + '">정중히 패스</button>';
+    } else if(isPend && dir === 'out'){
+      actions = '<button type="button" class="btn-ghost btn-danger-soft" data-act="cancel" data-id="' + esc(a.id) + '">신청 취소</button>';
+    } else if(isAcc){
+      actions = '<button type="button" class="btn-ghost btn-danger-soft" data-act="cancel" data-id="' + esc(a.id) + '">약속 취소</button>';
+    }
+
+    return '<div class="bk-card' + (isDone ? ' is-done' : '') + ((a.status === 'passed' || a.status === 'cancelled') ? ' is-muted' : '') + '">' + ava +
+      '<div class="bk-main">' +
+        '<div class="bk-time">' +
+          '<span class="bk-date">' + fmtMD(a.date) + '</span>' +
+          '<span class="bk-when">' + s.emoji + ' ' + esc(s.name) + ' · <b>' + esc(apptTime(a)) + '</b></span>' + pill +
+        '</div>' +
+        '<div class="bk-title">' + esc(apptTitle(a)) + '</div>' +
+        (a.place ? '<div class="bk-line">📍 ' + esc(a.place) + '</div>' : '') +
+        (a.memo ? '<div class="bk-memo">“' + esc(a.memo) + '”</div>' : '') +
+        (actions ? '<div class="bk-actions">' + actions + '</div>' : '') +
+      '</div>' +
+    '</div>';
+  }
+
+  function apptListCard(a, mode){
+    const s = slotOf(a.slotId);
+    const isDone = a.status === 'accepted' && a.done;
+    const dd = dDayInfo(a.date);
+    const ddBadge = mode === 'past'
+      ? '<span class="dday dday-past">' + (isDone ? '완료' : dd.label) + '</span>'
+      : '<span class="dday dday-' + dd.cls + '">' + dd.label + '</span>';
+    const pill = isDone ? '<span class="pill pill-done">✓ 완료</span>' : '<span class="pill pill-conf">약속 확정</span>';
+    const cbx = '<input type="checkbox" class="cbx" data-act="toggle-done" data-id="' + esc(a.id) + '"' + (isDone ? ' checked' : '') + ' aria-label="' + esc(apptTitle(a)) + ' 완료 체크">';
+    const actions = '<button type="button" class="btn-ghost btn-danger-soft" data-act="cancel" data-id="' + esc(a.id) + '">약속 취소</button>';
+    return '<div class="bk-card up-card' + (isDone ? ' is-done' : '') + (mode === 'past' ? ' is-past' : '') + '">' + cbx +
+      '<div class="bk-main">' +
+        '<div class="up-badges">' + ddBadge + pill + '</div>' +
+        '<div class="up-when">' +
+          '<span class="bk-date">' + fmtMD(a.date) + '</span>' +
+          '<span class="uw-dot">·</span>' +
+          '<span class="uw-slot">' + s.emoji + ' ' + esc(s.name) + '</span>' +
+          '<span class="uw-dot">·</span>' +
+          '<span class="uw-time">' + esc(apptTime(a)) + '</span>' +
+        '</div>' +
+        '<div class="bk-title">' + esc(apptTitle(a)) + '</div>' +
+        (a.place ? '<div class="bk-line">📍 ' + esc(a.place) + '</div>' : '') +
+        (a.memo ? '<div class="bk-memo">“' + esc(a.memo) + '”</div>' : '') +
+        '<div class="bk-actions">' + actions + '</div>' +
+      '</div>' +
+    '</div>';
+  }
+
+  /* ══════════ 내 약속 탭 ══════════ */
+  function groupMeetupCard(gm){
+    const n = gm.notice, g = gm.group;
+    const dd = dDayInfo(n.date);
+    return '<div class="bk-card up-card">' +
+      '<span class="bk-ico" aria-hidden="true">🏠</span>' +
+      '<div class="bk-main">' +
+        '<div class="up-badges"><span class="dday dday-' + dd.cls + '">' + dd.label + '</span><span class="pill pill-open">모임 참석</span></div>' +
+        '<div class="up-when"><span class="bk-date">' + fmtMD(n.date) + '</span><span class="uw-dot">·</span><span class="uw-slot">' + slotOf(n.slotId).emoji + ' ' + esc(slotOf(n.slotId).name) + '</span><span class="uw-dot">·</span><span class="uw-time">' + esc(n.exactTime || slotOf(n.slotId).time) + '</span></div>' +
+        '<div class="bk-title">' + esc(g.name) + '</div>' +
+        (n.place ? '<div class="bk-line">📍 ' + esc(n.place) + '</div>' : '') +
+        (n.memo ? '<div class="bk-memo">“' + esc(n.memo) + '”</div>' : '') +
+        '<div class="bk-actions"><button type="button" class="btn-ghost" data-act="goto-group" data-code="' + esc(g.code) + '">모임 열기 · 참석/불참</button></div>' +
+      '</div>' +
+    '</div>';
+  }
+
+  function renderAppointments(){
+    const view = ui.calView === 'calendar' ? 'calendar' : 'list';
+    const up = myAcceptedUpcoming();
+    const past = myAcceptedPast();
+    const pend = myPendingAll();
+    const gms = myGroupMeetups();
+    const doneCount = past.filter(function(a){ return a.done; }).length;
+
+    const switcher = '<div class="view-switch" role="tablist" aria-label="확정 약속 보기 방식">' +
+      '<button type="button" class="vs-btn' + (view === 'list' ? ' on' : '') + '" data-act="cal-view" data-view="list" role="tab" aria-selected="' + (view === 'list' ? 'true' : 'false') + '">📋 리스트</button>' +
+      '<button type="button" class="vs-btn' + (view === 'calendar' ? ' on' : '') + '" data-act="cal-view" data-view="calendar" role="tab" aria-selected="' + (view === 'calendar' ? 'true' : 'false') + '">🗓️ 달력</button>' +
+    '</div>';
+
+    let body = '';
+    if(view === 'list'){
+      if(up.length){
+        body += '<div class="sec-title">📌 다가오는 확정 약속<i class="cnt">' + up.length + '</i></div>' +
+          '<div class="up-list" id="upcomingList">' + up.map(function(a){ return apptListCard(a, 'up'); }).join('') + '</div>';
+      } else {
+        body += '<div class="sec-title">📌 다가오는 확정 약속</div>' +
+          '<div class="empty"><span class="big">🗓️</span>다가오는 확정 약속이 없어요.<br><b>1:1 약속</b> 탭에서 친구의 열린 날에 신청해 보세요.</div>';
+      }
+      if(pend.length){
+        body += '<div class="sec-title">⏳ 답을 기다리는 신청<i class="cnt">' + pend.length + '</i></div>' +
+          '<div id="pendingInCal">' + pend.map(function(a){ return apptCard(a, a.addressee === me() ? 'in' : 'out'); }).join('') + '</div>';
+      }
+      if(gms.length){
+        body += '<div class="sec-title">🏠 참석하는 모임 일정<i class="cnt cnt-soft">' + gms.length + '</i></div>' +
+          gms.map(groupMeetupCard).join('');
+      }
+      if(past.length){
+        body += '<button type="button" class="past-toggle' + (ui.pastOpen ? ' open' : '') + '" data-act="toggle-past" aria-expanded="' + (ui.pastOpen ? 'true' : 'false') + '">' +
+          '🗂️ 지난 약속<i class="pt-n">' + past.length + '</i><span class="pt-arrow">▾</span></button>';
+        if(ui.pastOpen){
+          body += '<div id="pastList">' + past.map(function(a){ return apptListCard(a, 'past'); }).join('') + '</div>';
+        }
+      }
+    } else {
+      const md = monthOf('cal');
+      const sel = getSel('cal');
+      const selBks = state.appointments.filter(function(a){
+        return a.date === sel && (a.status === 'pending' || a.status === 'accepted') && (a.requester === me() || a.addressee === me());
+      }).sort(sortAppt);
+      const selGms = gms.filter(function(gm){ return gm.notice.date === sel; });
+      let selHtml = '';
+      if(selBks.length){
+        selHtml += selBks.map(function(a){ return a.status === 'accepted' ? apptListCard(a, 'up') : apptCard(a, a.addressee === me() ? 'in' : 'out'); }).join('');
+      }
+      if(selGms.length){
+        selHtml += selGms.map(groupMeetupCard).join('');
+      }
+      if(!selHtml){
+        const av = availOf(me())[sel];
+        if(av && !av.open) selHtml = '<div class="empty"><span class="big">🌙</span>쉬는 날이에요.<br>아무 약속도 잡지 않고 푹 쉬어요.</div>';
+        else if(av && av.open) selHtml = '<div class="empty"><span class="big">☀️</span>열린 날이지만 아직 잡힌 약속은 없어요.</div>';
+        else selHtml = '<div class="empty"><span class="big">🍃</span>약속이 없는 날이에요.</div>';
+      }
+      body = '<div class="card cal-card">' + calendarHTML(md.y, md.m, 'cal') +
+          '<div class="legend">' +
+            '<span class="lg"><i class="dot conf"></i>약속 확정</span>' +
+            '<span class="lg"><i class="dot pen"></i>승인 대기</span>' +
+            '<span class="lg"><i class="dot done"></i>완료</span>' +
+            '<span class="lg"><span class="moon-lg">🌙</span>쉬는 날</span>' +
+          '</div>' +
+        '</div>' +
+        '<div class="sec-title">📌 ' + fmtMD(sel) + ' 일정' + (sel === TODAY_STR ? '<span class="pill pill-today">오늘</span>' : '') + '</div>' + selHtml;
+    }
+
+    return '<h1 class="page-title">내 약속</h1>' +
+      '<p class="page-desc">수락하면 <b>양쪽에 동시에</b> 확정돼요. 다가오는 약속을 날짜 가까운 순(D-Day)으로 보여줘요.</p>' +
+      '<div class="stat-row">' +
+        '<div class="stat s-conf"><b>' + up.length + '</b><span>확정 약속</span></div>' +
+        '<div class="stat s-pend"><b>' + pend.length + '</b><span>승인 대기</span></div>' +
+        '<div class="stat s-done"><b>' + doneCount + '</b><span>완료</span></div>' +
+      '</div>' +
+      switcher + body;
+  }
+
+  /* ══════════ 모임 탭 ══════════ */
+  function genGroupCode(){
+    let out = '';
+    const arr = new Uint8Array(6);
+    if(typeof crypto !== 'undefined' && crypto && crypto.getRandomValues){
+      try { crypto.getRandomValues(arr); } catch(e){}
+    }
+    for(let i = 0; i < 6; i++){
+      const r = arr[i] ? arr[i] : Math.floor(Math.random() * 256);
+      out += GROUP_CODE_CHARS.charAt(r % GROUP_CODE_CHARS.length);
+    }
+    return out;
+  }
+
+  function groupCalendarHTML(code, y, m){
+    const first = new Date(y, m, 1);
+    const startWd = first.getDay();
+    const dim = new Date(y, m + 1, 0).getDate();
+    const sel = getSel('group');
+    let cells = '';
+    for(let i = 0; i < startWd; i++) cells += '<span class="cal-blank"></span>';
+    for(let day = 1; day <= dim; day++){
+      const dt = new Date(y, m, day);
+      const k = ymd(dt);
+      const info = groupDayInfo(code, k);
+      const isPast = k < TODAY_STR;
+      const isToday = k === TODAY_STR;
+      const cls = ['cal-cell'];
+      if(isPast) cls.push('is-past');
+      if(info.all && !isPast) cls.push('is-all');
+      else if(info.best > 0 && !isPast) cls.push('is-some');
+      else if(!isPast) cls.push('is-closed');
+      if(isToday) cls.push('is-today');
+      if(sel === k) cls.push('is-sel');
+      const badgeTxt = info.M ? (info.best + '/' + info.M) : '–';
+      const aria = (m + 1) + '월 ' + day + '일 ' + WD[dt.getDay()] + '요일 · ' + (info.M ? (info.best + '명 중 ' + info.M + '명 가능') : '멤버 없음') + (info.all ? ' · 전원 가능' : '');
+      cells += '<button type="button" class="' + cls.join(' ') + '"' + (isPast ? ' disabled' : '') + ' data-act="pick-group-date" data-date="' + k + '" aria-label="' + esc(aria) + '">' +
+        '<span class="d">' + day + '</span>' +
+        '<span class="gc-badge' + (info.best === 0 ? ' zero' : '') + '">' + badgeTxt + '</span>' +
+      '</button>';
+    }
+    const tail = (7 - ((startWd + dim) % 7)) % 7;
+    for(let i = 0; i < tail; i++) cells += '<span class="cal-blank"></span>';
+    return '<div class="cal-head">' +
+      '<button type="button" class="nav-btn" data-act="prev-month" aria-label="이전 달">‹</button>' +
+      '<div class="cal-title">' + y + '년 ' + (m + 1) + '월 · 겹치는 날</div>' +
+      '<button type="button" class="nav-btn" data-act="next-month" aria-label="다음 달">›</button>' +
+    '</div>' +
+    '<div class="week-row">' + WD.map(function(w, i){
+      return '<span class="' + (i === 0 ? 'sun' : (i === 6 ? 'sat' : '')) + '">' + w + '</span>';
+    }).join('') + '</div>' +
+    '<div class="cal-grid">' + cells + '</div>';
+  }
+
+  function groupAllDaysHTML(code, y, m){
+    const dim = new Date(y, m + 1, 0).getDate();
+    const items = [];
+    for(let day = 1; day <= dim; day++){
+      const k = ymd(new Date(y, m, day));
+      if(k < TODAY_STR) continue;
+      const info = groupDayInfo(code, k);
+      if(info.all) items.push({ date: k, slots: info.allSlots });
+    }
+    if(!items.length) return '<p class="hint" style="margin-top:10px">이번 달엔 아직 <b>전원이 같은 시간에 가능한 날</b>이 없어요. 멤버들이 열린 날을 더하면 여기에 떠요.</p>';
+    return '<div class="all-days" id="allDays">' + items.map(function(it){
+      return '<button type="button" class="ad-item" data-act="pick-group-date" data-date="' + it.date + '"><b>★ ' + fmtMD(it.date) + '</b> · ' + esc(it.slots.map(function(id){ return slotOf(id).name; }).join(', ')) + ' 전원 가능</button>';
+    }).join('') + '</div>';
+  }
+
+  function groupDayBoardHTML(code, dateStr){
+    const info = groupDayInfo(code, dateStr);
+    const isToday = dateStr === TODAY_STR;
+    const rows = SLOTS.map(function(s){
+      const arr = info.per[s.id];
+      const n = arr.length;
+      const all = (n === info.M && info.M > 0);
+      const names = arr.map(function(h){ return displayName(h); }).join(', ');
+      return '<div class="gb-row">' +
+        '<div class="gb-slot"><b>' + s.emoji + ' ' + esc(s.name) + '</b><span>' + esc(s.range) + '</span></div>' +
+        '<span class="bdg ' + (all ? 'bdg-all' : (n > 0 ? 'bdg-open' : 'bdg-rest')) + ' gb-count">' + n + '/' + info.M + '명 가능</span>' +
+        '<div class="gb-names">' + (n > 0 ? esc(names) : '가능한 멤버 없음') + '</div>' +
+        ((n > 0 && dateStr >= TODAY_STR) ? '<button type="button" class="gb-use" data-act="use-slot-for-notice" data-date="' + dateStr + '" data-slot="' + s.id + '">공지 쓰기</button>' : '') +
+      '</div>';
+    }).join('');
+    return '<div class="sec-title">🗓️ ' + fmtMD(dateStr) + ' 시간대별 가능 인원' + (isToday ? '<span class="pill pill-today">오늘</span>' : '') + '</div>' +
+      '<div class="gb-list" id="groupDayBoard">' + rows + '</div>';
+  }
+
+  function noticeCardHTML(n, code){
+    const g = groupById(code);
+    const fixed = !!(g && g.mode === 'fixed');
+    const s = slotOf(n.slotId || '');
+    const cur = rsvpFor(n.id, me());
+    const eff = effectiveRsvp(n, me());
+    const t = rsvpTally(n);
+    const tVal = n.exactTime || s.time || '';
+    const conflict = (eff === 'yes' && n.date && n.slotId) ? busySlot(me(), n.date, n.slotId, { exceptNoticeId: n.id }) : null;
+
+    const counts = fixed
+      ? '<span class="rc-item rc-yes">참석 ' + t.yes.length + '명 (기본 포함)</span><span class="rc-item rc-no">불참 ' + t.no.length + '명</span>'
+      : '<span class="rc-item rc-yes">참석 ' + t.yes.length + '</span><span class="rc-item rc-no">불참 ' + t.no.length + '</span><span class="rc-item rc-none">미응답 ' + t.none.length + '</span>';
+
+    const yesNames = t.yes.map(function(h){ return displayName(h); }).join(', ');
+    const noNames = t.no.map(function(h){ return displayName(h); }).join(', ');
+    const who = (t.yes.length ? '참석: ' + esc(yesNames) : '') + (t.no.length ? (t.yes.length ? ' / ' : '') + '불참: ' + esc(noNames) : '');
+
+    return '<div class="notice-card" data-notice="' + esc(n.id) + '">' +
+      '<div class="nt-top">' +
+        '<span class="pill pill-conf">📅 ' + (n.date ? fmtMD(n.date) : '날짜 미정') + '</span>' +
+        (n.slotId ? '<span class="pill pill-open">' + s.emoji + ' ' + esc(s.name) + (tVal ? ' · ' + esc(tVal) : '') + '</span>' : '') +
+      '</div>' +
+      (n.place ? '<div class="nt-title">📍 ' + esc(n.place) + '</div>' : '') +
+      (n.memo ? '<div class="nt-memo">' + esc(n.memo) + '</div>' : '') +
+      '<div class="nt-by">' + esc(displayName(n.author)) + ' 님이 올림</div>' +
+      (conflict ? '<div class="nt-warn">⚠️ 같은 시간에 이미 확정된 일정이 있어요 (' + esc(conflict.short) + '). 참석 대신 <b>불참</b>을 눌러 주세요.</div>' : '') +
+      '<div class="rsvp-counts">' + counts + '</div>' +
+      '<div class="rsvp-actions">' +
+        '<button type="button" class="rs-btn' + (eff === 'yes' ? ' on-yes' : '') + '" data-act="rsvp" data-id="' + esc(n.id) + '" data-status="yes" aria-pressed="' + (eff === 'yes' ? 'true' : 'false') + '">✓ 참석</button>' +
+        '<button type="button" class="rs-btn' + (eff === 'no' ? ' on-no' : '') + '" data-act="rsvp" data-id="' + esc(n.id) + '" data-status="no" aria-pressed="' + (eff === 'no' ? 'true' : 'false') + '">✕ 불참</button>' +
+      '</div>' +
+      (who ? '<div class="rsvp-who">' + who + '</div>' : '') +
+      (n.author === me() ? '<div class="nt-actions"><button type="button" class="nt-del" data-act="delete-notice" data-id="' + esc(n.id) + '">공지 삭제</button></div>' : '') +
+    '</div>';
+  }
+
+  function renderGroupRoom(code){
+    const g = groupById(code);
+    const members = groupMembers(code);
+    const md = monthOf('group');
+    const sel = getSel('group');
+    const notices = groupNotices(code);
+    const upNotices = notices.filter(function(n){ return !n.date || n.date >= TODAY_STR; });
+    const pastNotices = notices.filter(function(n){ return n.date && n.date < TODAY_STR; });
+    const d = ui.noticeDraft;
+    const chosen = d.slotId ? slotOf(d.slotId) : null;
+    const busyHint = (d.date && d.slotId) ? busySlot(me(), d.date, d.slotId) : null;
+
+    let html = '<button type="button" class="back-btn" data-act="close-group">‹ 모임 목록</button>' +
+      '<h1 class="page-title">' + esc(g.name) + '</h1>' +
+      '<div class="card">' +
+        '<div class="gr-modes">' +
+          '<span class="pill ' + (g.mode === 'fixed' ? 'pill-conf' : 'pill-open') + '">' + (g.mode === 'fixed' ? '📌 고정 모임 · 기본 참석' : '🙋 일반 모임 · 기본 미응답') + '</span>' +
+          '<span class="pill pill-rest">멤버 ' + members.length + '명</span>' +
+          '<span class="pill pill-rest">코드 ' + esc(g.code) + '</span>' +
+        '</div>' +
+        '<div class="mem-list">' + members.map(function(h){
+          return '<span class="mem-chip' + (h === me() ? ' me' : '') + '">' + esc(displayName(h)) + (h === me() ? ' (나)' : '') + '</span>';
+        }).join('') + '</div>' +
+        '<div class="linkbox"><span>' + esc(groupUrl(g.code)) + '</span><button type="button" class="btn-copy" data-act="copy" data-text="' + esc(groupUrl(g.code)) + '" data-copy-msg="모임 초대 링크를 복사했어요 📋">복사</button></div>' +
+        '<p class="hint">친구가 이 링크를 열고 로그인하면 자동으로 이 모임에 참여해요.</p>' +
+        '<button type="button" class="clear-day" style="margin-top:10px" data-act="leave-group" data-code="' + esc(code) + '">🚪 이 모임 나가기</button>' +
+      '</div>' +
+
+      '<div class="card cal-card">' + groupCalendarHTML(code, md.y, md.m) +
+        '<div class="legend">' +
+          '<span class="lg"><i class="dot gold"></i>전원 가능</span>' +
+          '<span class="lg"><i class="dot open"></i>일부 가능</span>' +
+          '<span class="lg"><i class="dot none"></i>겹치는 날 없음</span>' +
+        '</div>' +
+        groupAllDaysHTML(code, md.y, md.m) +
+      '</div>' +
+      groupDayBoardHTML(code, sel) +
+
+      '<div class="sec-title">📣 공지 · 참석/불참<i class="cnt">' + upNotices.length + '</i></div>';
+    if(upNotices.length){
+      html += upNotices.map(function(n){ return noticeCardHTML(n, code); }).join('');
+    } else {
+      html += '<div class="empty small"><span class="big">📣</span>아직 공지가 없어요.<br>아래에서 <b>날짜·시간·장소</b>를 공지해 보세요.</div>';
+    }
+    if(pastNotices.length){
+      html += '<button type="button" class="past-toggle' + (ui.pastNoticeOpen ? ' open' : '') + '" data-act="toggle-past-notice" aria-expanded="' + (ui.pastNoticeOpen ? 'true' : 'false') + '">🗂️ 지난 공지<i class="pt-n">' + pastNotices.length + '</i><span class="pt-arrow">▾</span></button>';
+      if(ui.pastNoticeOpen){
+        html += pastNotices.map(function(n){ return noticeCardHTML(n, code); }).join('');
+      }
+    }
+
+    html += '<div class="notice-form" id="noticeForm">' +
+      '<div class="nf-title">✏️ 모임 공지 올리기</div>' +
+      '<div class="field"><label for="ntDate">날짜</label><input id="ntDate" type="date" min="' + TODAY_STR + '" value="' + esc(d.date) + '"></div>' +
+      '<div class="field"><label>시간대</label><div class="slot-select">' + SLOTS.map(function(s){
+        return '<button type="button" class="ss-chip' + (d.slotId === s.id ? ' on' : '') + '" data-act="notice-slot" data-slot="' + s.id + '">' + s.emoji + ' ' + esc(s.name) + '</button>';
+      }).join('') + '</div></div>' +
+      (chosen ? '<div class="field"><label>정확한 시간 <small>(30분 단위)</small></label><div class="tp-chips">' + slotTimes(chosen.id).map(function(t){
+        return '<button type="button" class="tp-chip' + (d.time === t ? ' on' : '') + '" data-act="notice-time" data-time="' + t + '">' + t + '</button>';
+      }).join('') + '</div></div>' : '') +
+      (busyHint ? '<p class="nf-hint">⚠️ 이 시간에 내가 이미 확정된 일정이 있어요 (' + esc(busyHint.short || busyHint.name) + '). 공지는 올릴 수 있지만, 그 시간엔 [불참]을 눌러야 해요.</p>' : '') +
+      '<div class="field"><label for="ntPlace">장소 <small>(선택)</small></label><input id="ntPlace" type="text" maxlength="40" placeholder="예: 성수 카페 어니언" value="' + esc(d.place) + '"></div>' +
+      '<div class="field"><label for="ntMemo">공지 내용 <small>(선택)</small></label><textarea id="ntMemo" maxlength="160" placeholder="예: 등산 후 점심 먹어요! 🍜">' + esc(d.memo) + '</textarea></div>' +
+      '<button type="button" class="btn-primary" data-act="submit-notice"' + (ui.noticeBusy ? ' disabled' : '') + '>' + (ui.noticeBusy ? '올리는 중…' : '공지 올리기') + '</button>' +
+      '<p class="sheet-foot">올리면 멤버가 [참석 / 불참]으로 답해요.</p>' +
+    '</div>';
+
+    return html;
+  }
+
+  function renderGroupList(){
+    const gs = myGroups();
+    const d = ui.groupDraft;
+    let html = '<h1 class="page-title">모임</h1>' +
+      '<p class="page-desc">모임방을 만들고 링크를 보내면, 멤버들이 열어둔 날 중 <b>겹치는 날</b>이 자동으로 보여요. 날짜·장소를 공지하면 <b>[참석/불참]</b>으로 답해요.</p>' +
+      '<div class="card" id="newGroupCard">' +
+        '<div class="card-title">✨ 새 모임 만들기</div>' +
+        '<div class="field"><label for="inGroupName">모임 이름</label><input id="inGroupName" type="text" maxlength="24" placeholder="예: 토요 등산 모임" value="' + esc(d.name) + '"></div>' +
+        '<div class="field"><label>기본 응답 방식</label>' +
+          '<div class="mode-opts" role="radiogroup" aria-label="모임 기본 모드">' +
+            '<button type="button" class="mode-opt' + (d.mode !== 'fixed' ? ' on' : '') + '" data-act="group-mode" data-mode="normal" role="radio" aria-checked="' + (d.mode !== 'fixed' ? 'true' : 'false') + '"><b>🙋 일반 모임</b><span>기본 미응답 → 멤버가 [참석 / 불참] 선택</span></button>' +
+            '<button type="button" class="mode-opt' + (d.mode === 'fixed' ? ' on' : '') + '" data-act="group-mode" data-mode="fixed" role="radio" aria-checked="' + (d.mode === 'fixed' ? 'true' : 'false') + '"><b>📌 고정 모임</b><span>기본 참석 → <b>불참자만</b> 체크</span></button>' +
+          '</div>' +
+        '</div>' +
+        '<button type="button" class="btn-primary" data-act="create-group"' + (ui.groupBusy ? ' disabled' : '') + '>' + (ui.groupBusy ? '만드는 중…' : '모임 만들기') + '</button>' +
+        '<p class="sheet-foot">만든 뒤 초대 링크를 카톡으로 보내면 돼요.</p>' +
+      '</div>';
+
+    if(gs.length){
+      html += '<div class="sec-title">🏠 내 모임<i class="cnt">' + gs.length + '</i></div>' +
+        gs.map(function(g){
+          const n = groupMembers(g.code).length;
+          return '<button type="button" class="bk-card gr-card" data-act="open-group" data-code="' + esc(g.code) + '">' +
+            '<span class="gr-ico" aria-hidden="true">' + (g.mode === 'fixed' ? '📌' : '🙋') + '</span>' +
+            '<span class="bk-main">' +
+              '<span class="bk-title">' + esc(g.name) + '</span>' +
+              '<span class="bk-time"><span class="pill ' + (g.mode === 'fixed' ? 'pill-conf' : 'pill-open') + '">' + (g.mode === 'fixed' ? '고정 모임' : '일반 모임') + '</span><span class="gr-meta">멤버 ' + n + '명</span></span>' +
+            '</span><i class="gr-go">›</i></button>';
+        }).join('');
+    } else {
+      html += '<div class="empty"><span class="big">🏠</span>아직 참여한 모임이 없어요.<br>위에서 <b>새 모임</b>을 만들거나, 받은 초대 링크로 들어와 보세요.</div>';
+    }
+    return html;
+  }
+
+  function renderGroups(){
+    if(ui.group){
+      const g = groupById(ui.group);
+      if(g && isMember(ui.group, me())) return renderGroupRoom(ui.group);
+      ui.group = null;
+    }
+    return renderGroupList();
+  }
+
+  /* ══════════ 내 정보 탭 ══════════ */
+  function renderProfile(){
+    const meH = me();
+    const nm = displayName(meH);
+    return '<h1 class="page-title">내 정보</h1>' +
+      '<p class="page-desc">계정과 동기화 상태를 확인해요. 다른 계정으로 로그인하려면 아래 버튼을 눌러요.</p>' +
+      '<div class="card connect-card">' +
+        '<div class="ava big" style="background:var(--accent-soft);color:var(--accent-ink)">' + esc(avatarChar(nm)) + '</div>' +
+        '<div class="cc-main">' +
+          '<b>' + esc(nm) + ' <span class="pill pill-conf">내 계정</span></b>' +
+          '<p>@' + esc(meH) + '</p>' +
+          '<button type="button" class="btn-soft" data-act="logout">계정 전환 · 로그아웃</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="card">' +
+        '<div class="card-title">🔗 내 초대 링크</div>' +
+        '<div class="linkbox"><span>' + esc(inviteUrl(meH)) + '</span><button type="button" class="btn-copy" data-act="copy" data-text="' + esc(inviteUrl(meH)) + '" data-copy-msg="초대 링크를 복사했어요 📋">복사</button></div>' +
+        '<p class="hint">친구가 이 링크를 열면 내 열린 날을 보고 1:1 약속을 신청할 수 있어요.</p>' +
+      '</div>' +
+      '<div class="card">' +
+        '<div class="card-title">🔄 동기화 상태</div>' +
+        '<div class="sync-row"><span class="pill pill-open">● Supabase 연결됨</span><span class="sync-when">' + (ui.lastSync ? '마지막 동기화 ' + hhmmss(ui.lastSync) : '불러오는 중…') + '</span></div>' +
+        '<p class="hint">' + Math.max(1, Math.round(POLL_MS / 1000)) + '초마다 새로 확인하고, 화면을 다시 열 때도 바로 맞춰요. 친구가 신청하거나 수락하면 자동으로 반영돼요.</p>' +
+        '<button type="button" class="btn-soft" style="margin-top:10px" data-act="refresh-now">지금 새로고침</button>' +
+      '</div>' +
+      '<div class="danger-zone">' +
+        '<button type="button" class="btn-reset" data-act="clear-cache">🧹 이 기기 캐시만 비우고 새로고침</button>' +
+        '<p class="hint">Supabase에 저장된 진짜 내용은 지워지지 않아요.</p>' +
+      '</div>';
+  }
+
+  /* ══════════ 첫 화면 (로그인 · 회원가입) ══════════ */
+  function renderGate(){
+    const a = ui.auth;
+    const isSignup = a.mode === 'signup';
+    return '<div class="gate">' +
+      '<div class="gate-logo" aria-hidden="true">' +
+        '<svg width="44" height="44" viewBox="0 0 32 32" fill="none">' +
+          '<circle cx="16" cy="15.2" r="4.4" fill="#fff"/>' +
+          '<path d="M16 5.6v2.2M16 22.6v2.2M6.6 15.2h2.2M23.2 15.2h2.2M9.4 8.6l1.6 1.6M21 20.2l1.6 1.6M22.6 8.6L21 10.2M11 20.2l-1.6 1.6" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/>' +
+          '<path d="M8 25.6h16" stroke="#fff" stroke-width="1.8" stroke-linecap="round" opacity=".9"/>' +
+        '</svg>' +
+      '</div>' +
+      '<h1 class="gate-title">코니의 약속정하기</h1>' +
+      '<p class="gate-sub">서로의 <b>열린 날</b>에 약속을 잡는 가장 쉬운 방법.<br>아이디 하나로 5초면 시작해요.</p>' +
+      '<div class="auth-switch" role="tablist" aria-label="로그인 또는 회원가입">' +
+        '<button type="button" class="as-btn' + (!isSignup ? ' on' : '') + '" data-act="auth-mode" data-mode="login" role="tab" aria-selected="' + (!isSignup ? 'true' : 'false') + '">로그인</button>' +
+        '<button type="button" class="as-btn' + (isSignup ? ' on' : '') + '" data-act="auth-mode" data-mode="signup" role="tab" aria-selected="' + (isSignup ? 'true' : 'false') + '">회원가입</button>' +
+      '</div>' +
+      '<div class="card auth-card">' +
+        '<div class="field"><label for="auHandle">아이디</label><input id="auHandle" type="text" autocomplete="username" autocapitalize="off" maxlength="20" value="' + esc(a.handle) + '" placeholder="영문·숫자·한글 닉네임 (예: minji)"></div>' +
+        (isSignup ? '<div class="field"><label for="auName">표시 이름</label><input id="auName" type="text" maxlength="20" value="' + esc(a.name) + '" placeholder="친구들에게 보여줄 이름 (예: 민지)"></div>' : '') +
+        '<div class="field"><label for="auPw">비밀번호 <small>(4자 이상)</small></label><input id="auPw" type="password" autocomplete="' + (isSignup ? 'new-password' : 'current-password') + '" maxlength="64" value="' + esc(a.pw) + '" placeholder="4자 이상"></div>' +
+        (a.error ? '<p class="auth-err" id="authError" role="alert">' + esc(a.error) + '</p>' : '') +
+        '<button type="button" class="btn-primary" data-act="auth-submit"' + (a.busy ? ' disabled' : '') + '>' + (a.busy ? '잠시만요…' : (isSignup ? '가입하고 시작하기' : '로그인')) + '</button>' +
+        '<p class="sheet-foot">' + (isSignup ? '이메일·전화번호 없이 아이디만으로 시작해요.' : '처음이면 <b>회원가입</b>에서 아이디를 만들어 주세요.') + '</p>' +
+      '</div>' +
+      '<p class="gate-foot">💡 아이디는 소문자로 자동 정리돼요.<br>친구에게 받은 초대 링크로 열면 로그인 후 바로 그 친구가 보여요.</p>' +
+    '</div>';
+  }
+
+  /* ══════════ 약속 신청 시트 (친구 달력 → 날짜) ══════════ */
+  function openSheet(dateStr){
+    if(!ui.friend) return;
+    ui.sheet = { date: dateStr, friend: ui.friend, slotId: null, time: '', place: '', memo: '', busy: false };
+    renderSheet();
+    sheetWrap.classList.add('open');
+  }
+  function closeSheet(){
+    sheetWrap.classList.remove('open');
+    ui.sheet = null;
+  }
+  function readSheetInputs(){
+    if(!ui.sheet) return;
+    const p = document.getElementById('inPlace');
+    const m = document.getElementById('inMemo');
+    if(p && typeof p.value === 'string' && p.value !== ui.sheet.place) ui.sheet.place = p.value;
+    if(m && typeof m.value === 'string' && m.value !== ui.sheet.memo) ui.sheet.memo = m.value;
+  }
+  function sheetPickSlot(slotId){
+    const sh = ui.sheet;
+    if(!sh || !sh.friend) return;
+    if(SLOT_IDS.indexOf(slotId) < 0) return;
+    readSheetInputs();
+    const st = friendSlotState(sh.date, slotId);
+    if(st.st !== 'open') return;
+    sh.slotId = slotId;
+    sh.time = slotOf(slotId).time;
+    renderSheet();
+  }
+  function sheetPickTime(t){
+    const sh = ui.sheet;
+    if(!sh || !sh.slotId) return;
+    if(slotTimes(sh.slotId).indexOf(t) < 0) return;
+    readSheetInputs();
+    sh.time = t;
+    renderSheet();
+  }
+
+  function renderSheet(){
+    const sh = ui.sheet;
+    if(!sh) return;
+    const friend = sh.friend;
+    const fname = displayName(friend);
+    const e = availOf(friend)[sh.date];
+    const dayOpen = !!(e && e.open);
+
+    let body = '';
+    if(!dayOpen){
+      body = '<div class="rest-note">🌙 ' + esc(fname) + ' 님이 이 날은 <b>쉬는 날</b>로 닫아뒀어요.<br>다른 열린 날을 골라 약속을 신청해 보세요.</div>';
+    } else {
+      let hasAvail = false;
+      const blocks = SLOTS.map(function(s){
+        const stt = friendSlotState(sh.date, s.id);
+        const selectable = stt.st === 'open';
+        if(selectable) hasAvail = true;
+        const on = selectable && sh.slotId === s.id;
+        const badgeCls = on ? 'picked' : stt.st;
+        const badgeTxt = on ? '✓ 선택됨' : stt.badge;
+        return '<button type="button" class="slot-card pick st-' + stt.st + (on ? ' on' : '') + '" data-slot="' + s.id + '"' +
+          (stt.dis ? ' disabled' : '') + ' aria-pressed="' + (on ? 'true' : 'false') + '" ' +
+          'aria-label="' + esc(s.name + ' ' + s.range + ' · ' + badgeTxt) + '">' +
+          '<span class="sc-top"><span class="sc-emoji">' + s.emoji + '</span><span class="bdg bdg-' + badgeCls + '">' + badgeTxt + '</span></span>' +
+          '<span class="sc-time"><b>' + esc(s.name) + '</b></span>' +
+          '<span class="sc-range">' + esc(s.range) + '</span>' +
+          '<span class="sc-def">' + esc(stt.sub) + '</span>' +
+        '</button>';
+      }).join('');
+
+      const chosen = sh.slotId ? slotOf(sh.slotId) : null;
+      if(chosen && slotTimes(chosen.id).indexOf(sh.time) < 0) sh.time = chosen.time;
+      const picker = chosen
+        ? '<div class="time-pick" id="timePick">' +
+            '<div class="tp-head"><b>⏰ 몇 시에 만날까요?</b><span>' + esc(chosen.name + ' ' + chosen.range) + '</span></div>' +
+            '<div class="tp-chips">' + slotTimes(chosen.id).map(function(t){
+              const tOn = t === sh.time;
+              return '<button type="button" class="tp-chip' + (tOn ? ' on' : '') + '" data-time="' + t + '" aria-pressed="' + (tOn ? 'true' : 'false') + '">' + t + '</button>';
+            }).join('') + '</div>' +
+            '<p class="tp-note">' + esc(chosen.name) + ' 시간대는 30분 단위로 골라요. 지금 선택: <b>' + esc(sh.time) + '</b></p>' +
+          '</div>'
+        : '';
+
+      const foot = chosen
+        ? ('선택한 시간: ' + apptWhen({ slotId: sh.slotId, exactTime: sh.time }) + ' · ' + esc(fname) + ' 님이 수락하면 확정돼요')
+        : (hasAvail ? '시간대를 먼저 골라 주세요 · ' + esc(fname) + ' 님이 수락하면 확정돼요' : '지금은 신청할 수 있는 시간대가 없어요');
+
+      body = '<div class="slot-grid">' + blocks + '</div>' +
+        picker +
+        '<div class="legend" style="margin-top:0;padding-top:8px">' +
+          '<span class="lg"><i class="bdg bdg-open" style="padding:2px 6px">열림</i>신청 가능</span>' +
+          '<span class="lg"><i class="bdg bdg-personal" style="padding:2px 6px">닫힘</i>선택 불가</span>' +
+          '<span class="lg"><i class="bdg bdg-confirmed" style="padding:2px 6px">약속 있음</i>친구 마감</span>' +
+          '<span class="lg"><i class="bdg bdg-blocked" style="padding:2px 6px">내 약속 있음</i>내 마감</span>' +
+          '<span class="lg"><i class="bdg bdg-pending" style="padding:2px 6px">승인 대기</i></span>' +
+        '</div>' +
+        '<div class="field"><label for="inPlace">장소 <small>(선택)</small></label>' +
+          '<input id="inPlace" type="text" maxlength="40" autocomplete="off" value="' + esc(sh.place) + '" placeholder="예: 성수 카페 어니언"></div>' +
+        '<div class="field"><label for="inMemo">메모 <small>(선택)</small></label>' +
+          '<textarea id="inMemo" maxlength="120" placeholder="예: 저녁 6시 반쯤 도착할 수 있어!">' + esc(sh.memo) + '</textarea></div>' +
+        '<button type="button" class="btn-primary" data-sheet-act="submit"' + (sh.slotId && !sh.busy ? '' : ' disabled') + '>' + (sh.busy ? '보내는 중…' : '약속 신청하기') + '</button>' +
+        '<p class="sheet-foot">' + foot + '</p>';
+    }
+
+    sheetEl.innerHTML = '<div class="grabber"></div>' +
+      '<div class="sheet-head">' +
+        '<div>' +
+          '<div class="sheet-date">' + fmtMD(sh.date) + '</div>' +
+          '<div class="sheet-sub">' + (dayOpen ? esc(fname) + ' 님이 열어둔 날 · 시간대를 고르고 만날 시간을 정해요' : esc(fname) + ' 님이 쉬는 날로 닫아뒀어요') + '</div>' +
+        '</div>' +
+        '<button type="button" class="sheet-close" data-sheet-act="close" aria-label="닫기">✕</button>' +
+      '</div>' + body;
+  }
+
+  /* ══════════ 액션: 내 캘린더 ══════════ */
+  function setAvailability(date, entryObj, okMsg){
+    const meH = me();
+    if(!state.availability[meH]) state.availability[meH] = {};
+    const av = state.availability[meH];
+    const nextEntry = { open: !!entryObj.open, slots: normSlots(entryObj.slots) };
+    const hadPrev = Object.prototype.hasOwnProperty.call(av, date);
+    const prev = hadPrev ? { open: av[date].open, slots: normSlots(av[date].slots) } : null;
+    av[date] = nextEntry;
+    lastWriteAt = Date.now();
+    render(true);
+    return remoteUpsertAvail([{ handle: meH, date: date, is_open: nextEntry.open, slots: nextEntry.slots, updated_at: new Date().toISOString() }]).then(function(){
+      lastWriteAt = Date.now();
+      persist();
+      if(okMsg) toast(okMsg);
+      return true;
+    }).catch(function(err){
+      console.error(err);
+      if(prev) av[date] = prev; else delete av[date];
+      render(true);
+      toast('저장에 실패했어요. 연결을 확인하고 다시 눌러 주세요.');
+      return false;
+    });
+  }
+
+  function toggleDay(date){
+    if(date < TODAY_STR || !session) return;
+    const e = availOf(me())[date];
+    const isOpen = !!(e && e.open);
+    if(isOpen){
+      const busyCount = SLOT_IDS.filter(function(id){ return !!busySlot(me(), date, id); }).length;
+      const slots = normSlots(e.slots);
+      const doClose = function(){
+        setAvailability(date, { open: false, slots: slots }, fmtMD(date) + '을 쉬는 날로 닫았어요 🌙');
+      };
+      if(busyCount > 0){
+        showModal({
+          title: '이 날을 쉬는 날로 닫을까요?',
+          body: fmtMD(date) + '에 확정된 일정이 ' + busyCount + '건 있어요.\n약속은 그대로 남고, 새 신청만 받지 않아요.',
+          okText: '쉬는 날로 닫기', cancelText: '돌아가기', danger: false, onOk: doClose
+        });
+      } else doClose();
+    } else {
+      const prevSlots = e ? normSlots(e.slots) : null;
+      const any = !!(prevSlots && SLOT_IDS.some(function(id){ return prevSlots[id]; }));
+      const slots = any ? prevSlots : defaultOpenSlots();
+      setAvailability(date, { open: true, slots: slots }, fmtMD(date) + '을 열었어요 ☀️');
+    }
+  }
+
+  function resetAvailability(date, okMsg){
+    const meH = me();
+    const av = state.availability[meH] || {};
+    if(!Object.prototype.hasOwnProperty.call(av, date)) return Promise.resolve(false);
+    const prev = { open: !!av[date].open, slots: normSlots(av[date].slots) };
+    delete av[date];
+    lastWriteAt = Date.now();
+    render(true);
+    return remoteDeleteAvail(meH, date).then(function(){
+      lastWriteAt = Date.now();
+      persist();
+      if(okMsg) toast(okMsg);
+      return true;
+    }).catch(function(err){
+      console.error(err);
+      if(!state.availability[meH]) state.availability[meH] = {};
+      state.availability[meH][date] = prev;
+      render(true);
+      toast('비우지 못했어요. 연결을 확인하고 다시 눌러 주세요.');
+      return false;
+    });
+  }
+
+  function clearDay(date){
+    if(date < TODAY_STR || !session) return;
+    const av = availOf(me());
+    if(!Object.prototype.hasOwnProperty.call(av, date)) return;
+    const pendCount = state.appointments.filter(function(a){ return a.date === date && a.status === 'pending' && (a.addressee === me() || a.requester === me()); }).length;
+    const busyCount = SLOT_IDS.filter(function(id){ return !!busySlot(me(), date, id); }).length;
+    const doClear = function(){
+      resetAvailability(date, fmtMD(date) + '을 아무것도 없는 날로 비웠어요 🍃');
+    };
+    if(pendCount > 0 || busyCount > 0){
+      const parts = [];
+      if(busyCount > 0) parts.push('확정 일정 ' + busyCount + '건');
+      if(pendCount > 0) parts.push('승인 대기 신청 ' + pendCount + '건');
+      showModal({
+        title: '이 날을 아무것도 없는 날로 비울까요?',
+        body: fmtMD(date) + '에 ' + parts.join(', ') + '이 있어요.\n약속은 그대로 남고, 이 날은 \'아직 안 정함\'으로 비워져요.',
+        okText: '아무것도 없는 날로 비우기', cancelText: '돌아가기', danger: false, onOk: doClear
+      });
+    } else doClear();
+  }
+
+  function toggleSlot(date, slotId){
+    if(date < TODAY_STR || !session) return;
+    const e = availOf(me())[date];
+    if(!e || !e.open) return;
+    if(busySlot(me(), date, slotId) || incomingPendingOn(date, slotId)) return;
+    const slots = normSlots(e.slots);
+    slots[slotId] = !slots[slotId];
+    const s = slotOf(slotId);
+    const any = SLOT_IDS.some(function(id){ return slots[id]; });
+    if(!any){
+      setAvailability(date, { open: false, slots: slots }, '모든 시간대를 닫아서 ' + fmtMD(date) + '이 쉬는 날이 됐어요 🌙');
+      return;
+    }
+    setAvailability(date, { open: true, slots: slots }, slots[slotId]
+      ? (s.name + ' 시간대(' + s.range + ')를 열었어요 ☀️')
+      : (s.name + ' 시간대를 닫았어요'));
+  }
+
+  /* ══════════ 액션: 요일 프리셋 ══════════ */
+  function savePreset(next){
+    const meH = me();
+    if(!state.users[meH]) state.users[meH] = { handle: meH, displayName: session.displayName, preset: normPreset(null) };
+    const prev = normPreset(state.users[meH].preset);
+    state.users[meH].preset = normPreset(next);
+    lastWriteAt = Date.now();
+    render(true);
+    return remotePatchUserPreset(meH, state.users[meH].preset).then(function(){
+      lastWriteAt = Date.now(); persist(); return true;
+    }).catch(function(err){
+      console.error(err);
+      state.users[meH].preset = prev;
+      render(true);
+      toast('프리셋을 저장하지 못했어요. 다시 시도해 주세요.');
+      return false;
+    });
+  }
+  function presetToggle(wd, slotId){
+    if(!session) return;
+    if(SLOT_IDS.indexOf(slotId) < 0) return;
+    const cur = presetOf(me());
+    const key = String(wd);
+    const arr = cur[key].slice();
+    const i = arr.indexOf(slotId);
+    if(i >= 0) arr.splice(i, 1); else arr.push(slotId);
+    cur[key] = SLOT_IDS.filter(function(id){ return arr.indexOf(id) >= 0; });
+    return savePreset(cur);
+  }
+  function applyPreset(target){
+    if(!session) return Promise.resolve(false);
+    const meH = me();
+    const pr = presetOf(meH);
+    let y = TODAY.getFullYear(), m = TODAY.getMonth();
+    if(target === 'next'){ const nd = new Date(y, m + 1, 1); y = nd.getFullYear(); m = nd.getMonth(); }
+    const dim = new Date(y, m + 1, 0).getDate();
+    const av = availOf(meH);
+    const rows = [];
+    let matched = 0, skippedBusy = 0, skippedRest = 0, skippedEmpty = 0;
+    for(let day = 1; day <= dim; day++){
+      const dt = new Date(y, m, day);
+      const k = ymd(dt);
+      if(k < TODAY_STR) continue;
+      const ids = pr[String(dt.getDay())] || [];
+      if(!ids.length){ skippedEmpty++; continue; }
+      const e = av[k];
+      if(e && !e.open){ skippedRest++; continue; }
+      if(hasBusyOn(meH, k)){ skippedBusy++; continue; }
+      const slots = slotsFrom(ids);
+      if(e && e.open && SLOT_IDS.every(function(id){ return !!e.slots[id] === !!slots[id]; })){ matched++; continue; }
+      rows.push({ handle: meH, date: k, is_open: true, slots: slots, updated_at: new Date().toISOString() });
+      matched++;
+    }
+    if(!rows.length){
+      if(matched > 0) toast((m + 1) + '월은 이미 프리셋대로 채워져 있어요 ☀️');
+      else if(skippedEmpty) toast('요일 프리셋에 열 시간대를 먼저 정해 주세요 ⏰');
+      else toast((m + 1) + '월에 적용할 날이 없어요. 확정 약속·쉬는 날을 빼면 남는 날이 없어요.');
+      return Promise.resolve(false);
+    }
+    if(!state.availability[meH]) state.availability[meH] = {};
+    const backup = {};
+    rows.forEach(function(r){
+      const cur = state.availability[meH][r.date];
+      backup[r.date] = cur ? { open: cur.open, slots: normSlots(cur.slots) } : null;
+      state.availability[meH][r.date] = { open: true, slots: normSlots(r.slots) };
+    });
+    lastWriteAt = Date.now();
+    render(true);
+    return remoteUpsertAvail(rows).then(function(){
+      lastWriteAt = Date.now();
+      persist();
+      toast((m + 1) + '월에 ' + rows.length + '일을 프리셋으로 채웠어요 ☀️');
+      return rows.length;
+    }).catch(function(err){
+      console.error(err);
+      rows.forEach(function(r){
+        if(backup[r.date]) state.availability[meH][r.date] = backup[r.date];
+        else delete state.availability[meH][r.date];
+      });
+      render(true);
+      toast('프리셋을 적용하지 못했어요. 연결을 확인하고 다시 눌러 주세요.');
+      return false;
+    });
+  }
+
+  /* ══════════ 액션: 1:1 약속 ══════════ */
+  async function openFriend(raw){
+    if(!session) return false;
+    const h = normHandle(raw);
+    if(!h){ toast('친구 아이디를 입력해 주세요'); return false; }
+    if(!HANDLE_RE.test(h)){ toast('아이디는 영문·숫자·한글 2~20자예요'); return false; }
+    if(h === me()){ toast('내 아이디예요. 친구 아이디를 입력해 주세요.'); return false; }
+    if(!state.users[h]){
+      try {
+        const rows = await sb('GET', '/rest/v1/yl_users?handle=eq.' + encodeURIComponent(h) + '&select=handle,display_name,preset,created_at');
+        if(rows && rows[0]) state.users[h] = dbUser(rows[0]);
+      } catch(err){ console.error(err); toast('연결을 확인하고 다시 시도해 주세요.'); return false; }
+    }
+    if(!state.users[h]){ toast('@' + h + ' 아이디를 찾을 수 없어요. 아이디를 확인해 주세요.'); return false; }
+    ui.friend = h;
+    ui.friendNew = '';
+    ui.months.friend = { y: TODAY.getFullYear(), m: TODAY.getMonth() };
+    rememberFriend(h);
+    render(true);
+    toast('@' + h + ' ' + displayName(h) + ' 님의 열린 날을 열었어요');
+    return true;
+  }
+
+  function patchAppt(id, patch, okMsg, failMsg){
+    const a = findAppt(id);
+    if(!a) return Promise.resolve(false);
+    const prev = { status: a.status, done: a.done, respondedAt: a.respondedAt };
+    if(patch.status !== undefined) a.status = patch.status;
+    if(patch.done !== undefined) a.done = patch.done;
+    if(patch.responded_at !== undefined) a.respondedAt = patch.responded_at;
+    lastWriteAt = Date.now();
+    render(true);
+    if(ui.sheet) renderSheet();
+    return remotePatchAppt(id, patch).then(function(){
+      lastWriteAt = Date.now();
+      persist();
+      if(okMsg) toast(okMsg);
+      return true;
+    }).catch(function(err){
+      console.error(err);
+      a.status = prev.status; a.done = prev.done; a.respondedAt = prev.respondedAt;
+      render(true);
+      toast(failMsg || '저장하지 못했어요. 다시 시도해 주세요.');
+      return false;
+    });
+  }
+
+  function acceptAppt(id){
+    const a = findAppt(id);
+    if(!a || a.status !== 'pending' || a.addressee !== me()) return;
+    if(busySlot(me(), a.date, a.slotId, { exceptApptId: a.id })){
+      toast('그 시간에 이미 확정된 약속이 있어요. 먼저 그 약속을 정리해 주세요.');
+      return;
+    }
+    if(busySlot(a.requester, a.date, a.slotId, { exceptApptId: a.id })){
+      toast(displayName(a.requester) + ' 님에게 그 시간에 이미 확정된 약속이 있어요. 수락할 수 없어요.');
+      return;
+    }
+    patchAppt(id, { status: 'accepted', responded_at: new Date().toISOString() }, '약속을 수락했어요! 양쪽 내 약속에 확정됐어요 🎉');
+  }
+  function passAppt(id){
+    const a = findAppt(id);
+    if(!a || a.status !== 'pending' || a.addressee !== me()) return;
+    patchAppt(id, { status: 'passed', responded_at: new Date().toISOString() }, '정중히 패스했어요. 상대에게 부드럽게 안내돼요 🌙');
+  }
+  function cancelAppt(id){
+    const a = findAppt(id);
+    if(!a) return;
+    if(a.requester !== me() && a.addressee !== me()) return;
+    const wasPending = a.status === 'pending';
+    patchAppt(id, { status: 'cancelled', responded_at: new Date().toISOString() }, wasPending ? '신청을 취소했어요' : '약속을 취소했어요');
+  }
+  function toggleDone(id, checked){
+    const a = findAppt(id);
+    if(!a) return;
+    if(a.status !== 'accepted'){ render(true); return; }
+    patchAppt(id, { done: checked }, checked ? '약속을 완료로 체크했어요 ✅' : '완료 체크를 풀었어요');
+  }
+  function askPass(id){
+    const a = findAppt(id);
+    if(!a) return;
+    const s = slotOf(a.slotId);
+    showModal({
+      title: '이 신청을 정중히 패스할까요?',
+      body: fmtMD(a.date) + ' ' + s.emoji + ' ' + apptWhen(a) + ' · ' + apptTitle(a) + '\n' + displayName(a.requester) + ' 님에게는 「이번엔 어려워요」로 부드럽게 안내돼요.',
+      okText: '정중히 패스', cancelText: '돌아가기', danger: true,
+      onOk: function(){ passAppt(id); }
+    });
+  }
+  function askCancel(id){
+    const a = findAppt(id);
+    if(!a) return;
+    const s = slotOf(a.slotId);
+    const wasPending = a.status === 'pending';
+    showModal({
+      title: wasPending ? '이 신청을 취소할까요?' : '이 약속을 취소할까요?',
+      body: fmtMD(a.date) + ' ' + s.emoji + ' ' + apptWhen(a) + ' · ' + apptTitle(a) + '\n취소하면 달력과 목록에서 사라져요.',
+      okText: wasPending ? '신청 취소' : '약속 취소', cancelText: '돌아가기', danger: true,
+      onOk: function(){ cancelAppt(id); }
+    });
+  }
+
+  async function submitBooking(){
+    const sh = ui.sheet;
+    if(!sh || !sh.friend) return;
+    readSheetInputs();
+    if(!sh.slotId || sh.busy) return;
+    const friend = sh.friend;
+    const st = friendSlotState(sh.date, sh.slotId);
+    if(st.st !== 'open'){
+      toast('지금은 신청할 수 없는 시간대예요. 다른 시간을 골라 주세요.');
+      renderSheet();
+      return;
+    }
+    sh.busy = true;
+    renderSheet();
+    const draft = {
+      requester: me(),
+      addressee: friend,
+      date: sh.date,
+      slotId: sh.slotId,
+      exactTime: normTime(sh.slotId, sh.time),
+      place: String(sh.place || '').trim().slice(0, 60),
+      memo: String(sh.memo || '').trim().slice(0, 160)
+    };
+    try {
+      const created = await remoteInsertAppt(draft);
+      lastWriteAt = Date.now();
+      state.appointments.push(created);
+      persist();
+      ui.sheet = null;
+      sheetWrap.classList.remove('open');
+      render(false);
+      screenEl.scrollTop = 0;
+      toast(displayName(friend) + ' 님에게 약속을 신청했어요! 수락하면 확정돼요 💌');
+    } catch(err){
+      console.error(err);
+      sh.busy = false;
+      const msg = String((err && err.message) || '');
+      toast(/409|duplicate|unique/i.test(msg)
+        ? '방금 마감된 시간이에요. 다른 시간을 골라 주세요.'
+        : '신청을 보내지 못했어요. 연결을 확인하고 다시 시도해 주세요.');
+      renderSheet();
+    }
+  }
+
+  /* ══════════ 액션: 모임 ══════════ */
+  function emptyNoticeDraft(){ return { date: '', slotId: '', time: '', place: '', memo: '' }; }
+
+  function openGroup(code, silent){
+    const g = groupById(code);
+    if(!g) return;
+    ui.group = code;
+    ui.tab = 3;
+    ui.months.group = { y: TODAY.getFullYear(), m: TODAY.getMonth() };
+    ui.sel.group = TODAY_STR;
+    ui.pastNoticeOpen = false;
+    ui.noticeDraft = emptyNoticeDraft();
+    render(false);
+    screenEl.scrollTop = 0;
+    if(!silent) toast('「' + g.name + '」 모임을 열었어요');
+  }
+
+  async function joinGroupByCode(code){
+    const g = groupById(code);
+    if(!g){ toast('모임을 찾을 수 없어요. 초대 코드를 확인해 주세요.'); return false; }
+    const meH = me();
+    if(isMember(code, meH)){
+      openGroup(code, true);
+      toast('「' + g.name + '」 모임으로 들어왔어요');
+      return true;
+    }
+    try {
+      await remoteInsertMember(code, meH);
+      state.members.push({ groupCode: code, handle: meH, joinedAt: new Date().toISOString() });
+      lastWriteAt = Date.now();
+      openGroup(code, true);
+      toast('「' + g.name + '」 모임에 참여했어요 🎉');
+      return true;
+    } catch(err){
+      console.error(err);
+      toast('모임에 참여하지 못했어요. 잠시 후 다시 시도해 주세요.');
+      return false;
+    }
+  }
+
+  async function createGroup(){
+    if(ui.groupBusy || !session) return;
+    const name = String(ui.groupDraft.name || '').trim();
+    if(name.length < 1){ toast('모임 이름을 입력해 주세요'); return; }
+    if(name.length > 24){ toast('모임 이름은 24자까지예요'); return; }
+    const mode = ui.groupDraft.mode === 'fixed' ? 'fixed' : 'normal';
+    ui.groupBusy = true;
+    render(true);
+    try {
+      let code = genGroupCode();
+      for(let i = 0; i < 5 && groupById(code); i++) code = genGroupCode();
+      const created = await remoteInsertGroup({ code: code, name: name, mode: mode, owner: me() });
+      const g = (created && created.code) ? created : { code: code, name: name, mode: mode, owner: me(), createdAt: new Date().toISOString() };
+      state.groups.push(g);
+      try {
+        await remoteInsertMember(code, me());
+      } catch(err2){
+        console.error(err2);
+        state.groups = state.groups.filter(function(x){ return x.code !== code; });
+        try { await remoteDeleteGroup(code); } catch(e){}
+        ui.groupBusy = false;
+        render(true);
+        toast('모임을 만들지 못했어요. 다시 시도해 주세요.');
+        return;
+      }
+      state.members.push({ groupCode: code, handle: me(), joinedAt: new Date().toISOString() });
+      lastWriteAt = Date.now();
+      ui.groupDraft = { name: '', mode: 'normal' };
+      ui.groupBusy = false;
+      openGroup(code, true);
+      toast('「' + name + '」 모임을 만들었어요 🎉 초대 링크를 보내 보세요');
+    } catch(err){
+      console.error(err);
+      ui.groupBusy = false;
+      render(true);
+      toast('모임을 만들지 못했어요. 연결을 확인하고 다시 시도해 주세요.');
+    }
+  }
+
+  async function submitNotice(){
+    if(!ui.group || ui.noticeBusy || !session) return;
+    const code = ui.group;
+    const d = ui.noticeDraft;
+    const date = String(d.date || '').trim();
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(date)){ toast('공지할 날짜를 골라 주세요'); return; }
+    if(date < TODAY_STR){ toast('지난 날짜에는 공지를 올릴 수 없어요'); return; }
+    if(!d.slotId || SLOT_IDS.indexOf(d.slotId) < 0){ toast('시간대(오전·점심·오후·저녁·밤)를 골라 주세요'); return; }
+    const place = String(d.place || '').trim().slice(0, 60);
+    const memo = String(d.memo || '').trim().slice(0, 160);
+    if(!place && !memo){ toast('장소나 공지 내용을 한 줄 적어 주세요'); return; }
+    ui.noticeBusy = true;
+    render(true);
+    try {
+      const n = await remoteInsertNotice({
+        group_code: code, author: me(), date: date, slot_id: d.slotId,
+        exact_time: normTime(d.slotId, d.time), place: place, memo: memo
+      });
+      lastWriteAt = Date.now();
+      state.notices.push(n);
+      ui.noticeBusy = false;
+      ui.noticeDraft = emptyNoticeDraft();
+      render(true);
+      toast('공지를 올렸어요 📣 멤버가 [참석/불참]으로 답하면 돼요');
+    } catch(err){
+      console.error(err);
+      ui.noticeBusy = false;
+      render(true);
+      toast('공지를 올리지 못했어요. 연결을 확인하고 다시 시도해 주세요.');
+    }
+  }
+
+  function useSlotForNotice(dt, sl){
+    if(!ui.group || !dt || SLOT_IDS.indexOf(sl) < 0) return;
+    ui.noticeDraft.date = dt;
+    ui.noticeDraft.slotId = sl;
+    ui.noticeDraft.time = slotOf(sl).time;
+    render(true);
+    toast('공지 양식에 ' + fmtMD(dt) + ' ' + slotOf(sl).name + ' 시간을 채웠어요 ✏️');
+    if(typeof requestAnimationFrame === 'function'){
+      requestAnimationFrame(function(){
+        const f = document.getElementById('noticeForm');
+        if(f && f.scrollIntoView) f.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    }
+  }
+
+  function respondRsvp(noticeId, status){
+    const n = findNotice(noticeId);
+    if(!n || !session) return;
+    if(status !== 'yes' && status !== 'no') return;
+    const g = groupById(n.groupCode);
+    if(!g || !isMember(n.groupCode, me())) return;
+    const fixed = g.mode === 'fixed';
+    const cur = rsvpFor(noticeId, me());
+
+    if(status === 'yes'){
+      if(cur === 'yes') return deleteRsvp(noticeId);
+      if(fixed && cur === null){ toast('고정 모임은 기본 참석이에요. 빠지려면 [불참]을 눌러 주세요.'); return; }
+      const conflict = busySlot(me(), n.date, n.slotId, { exceptNoticeId: noticeId });
+      if(conflict){
+        toast('그 시간에 이미 확정된 약속이 있어요 (' + conflict.short + '). 먼저 그 약속을 정리해 주세요.');
+        return;
+      }
+    } else {
+      if(cur === 'no') return deleteRsvp(noticeId);
+    }
+
+    const prev = cur ? { noticeId: noticeId, handle: me(), status: cur, respondedAt: (findRsvp(noticeId, me()) || {}).respondedAt || null } : null;
+    let e = findRsvp(noticeId, me());
+    if(!e){ e = { noticeId: noticeId, handle: me(), status: status, respondedAt: new Date().toISOString() }; state.rsvps.push(e); }
+    else { e.status = status; e.respondedAt = new Date().toISOString(); }
+    lastWriteAt = Date.now();
+    render(true);
+    return remoteUpsertRsvp(noticeId, me(), status).then(function(){
+      lastWriteAt = Date.now();
+      persist();
+      toast(status === 'yes' ? '참석으로 응답했어요 ✅' : '불참으로 응답했어요');
+      return true;
+    }).catch(function(err){
+      console.error(err);
+      if(prev){
+        const row = findRsvp(noticeId, me());
+        if(row){ row.status = prev.status; row.respondedAt = prev.respondedAt; }
+      } else {
+        state.rsvps = state.rsvps.filter(function(r){ return !(r.noticeId === noticeId && r.handle === me()); });
+      }
+      render(true);
+      toast('응답을 저장하지 못했어요. 연결을 확인하고 다시 시도해 주세요.');
+      return false;
+    });
+  }
+
+  function deleteRsvp(noticeId){
+    const prev = findRsvp(noticeId, me());
+    if(!prev) return Promise.resolve(false);
+    const backup = { noticeId: prev.noticeId, handle: prev.handle, status: prev.status, respondedAt: prev.respondedAt };
+    state.rsvps = state.rsvps.filter(function(r){ return !(r.noticeId === noticeId && r.handle === me()); });
+    lastWriteAt = Date.now();
+    render(true);
+    return remoteDeleteRsvp(noticeId, me()).then(function(){
+      lastWriteAt = Date.now();
+      persist();
+      toast('응답을 되돌렸어요');
+      return true;
+    }).catch(function(err){
+      console.error(err);
+      state.rsvps.push(backup);
+      render(true);
+      toast('응답을 저장하지 못했어요. 연결을 확인하고 다시 시도해 주세요.');
+      return false;
+    });
+  }
+
+  function askDeleteNotice(id){
+    const n = findNotice(id);
+    if(!n || n.author !== me()) return;
+    showModal({
+      title: '이 공지를 삭제할까요?',
+      body: (n.date ? fmtMD(n.date) + ' ' : '') + (n.place || n.memo || '공지') + '\n달린 [참석/불참] 응답도 함께 사라져요.',
+      okText: '공지 삭제', cancelText: '돌아가기', danger: true,
+      onOk: function(){ deleteNotice(id); }
+    });
+  }
+  function deleteNotice(id){
+    const n = findNotice(id);
+    if(!n || n.author !== me()) return Promise.resolve(false);
+    const backupN = n;
+    const backupR = state.rsvps.filter(function(r){ return r.noticeId === id; });
+    state.notices = state.notices.filter(function(x){ return x.id !== id; });
+    state.rsvps = state.rsvps.filter(function(r){ return r.noticeId !== id; });
+    lastWriteAt = Date.now();
+    render(true);
+    return remoteDeleteNotice(id).then(function(){
+      lastWriteAt = Date.now();
+      persist();
+      toast('공지를 삭제했어요');
+      return true;
+    }).catch(function(err){
+      console.error(err);
+      state.notices.push(backupN);
+      backupR.forEach(function(r){ state.rsvps.push(r); });
+      render(true);
+      toast('공지를 삭제하지 못했어요. 다시 시도해 주세요.');
+      return false;
+    });
+  }
+
+  function askLeaveGroup(code){
+    const g = groupById(code);
+    if(!g) return;
+    showModal({
+      title: '이 모임에서 나갈까요?',
+      body: '「' + g.name + '」\n나가면 이 모임의 겹치는 날과 공지가 더 이상 보이지 않아요.',
+      okText: '모임 나가기', cancelText: '돌아가기', danger: true,
+      onOk: function(){ leaveGroup(code); }
+    });
+  }
+  function leaveGroup(code){
+    if(!session) return Promise.resolve(false);
+    const backup = state.members.slice();
+    state.members = state.members.filter(function(m){ return !(m.groupCode === code && m.handle === me()); });
+    if(ui.group === code) ui.group = null;
+    lastWriteAt = Date.now();
+    render(false);
+    return remoteDeleteMember(code, me()).then(function(){
+      lastWriteAt = Date.now();
+      persist();
+      toast('모임에서 나왔어요');
+      return true;
+    }).catch(function(err){
+      console.error(err);
+      state.members = backup;
+      render(true);
+      toast('모임을 나가지 못했어요. 다시 시도해 주세요.');
+      return false;
+    });
+  }
+
+  /* ══════════ 인증 ══════════ */
+  function setAuthError(msg){
+    ui.auth.error = msg || '';
+    ui.auth.busy = false;
+    render(false);
+  }
+
+  function resetUiForUser(){
+    ui.tab = 1; ui.months = {}; ui.sel = {}; ui.friend = null; ui.friendNew = '';
+    ui.group = null; ui.sheet = null; ui.calView = 'list'; ui.pastOpen = false; ui.pastNoticeOpen = false;
+    ui.groupDraft = { name: '', mode: 'normal' };
+    ui.noticeDraft = emptyNoticeDraft();
+    ui.lastSync = null; ui.syncError = false; ui.errNotified = false;
+    sheetWrap.classList.remove('open');
+    accWrap.classList.remove('open');
+  }
+
+  async function doAuth(){
+    if(ui.auth.busy) return;
+    const mode = ui.auth.mode === 'signup' ? 'signup' : 'login';
+    const handle = normHandle(ui.auth.handle);
+    const name = String(ui.auth.name || '').trim();
+    const pw = String(ui.auth.pw || '');
+    if(!HANDLE_RE.test(handle)){ ui.auth.error = '아이디는 영문·숫자·한글 2~20자로 정해 주세요 (공백·특수문자 불가).'; render(false); return; }
+    if(pw.length < PW_MIN){ ui.auth.error = '비밀번호는 4자 이상이어야 해요.'; render(false); return; }
+    if(pw.length > 64){ ui.auth.error = '비밀번호는 64자 이하로 정해 주세요.'; render(false); return; }
+    if(mode === 'signup' && (name.length < 1 || name.length > 20)){ ui.auth.error = '표시 이름을 1~20자로 입력해 주세요.'; render(false); return; }
+    ui.auth.busy = true;
+    ui.auth.error = '';
+    render(false);
+    try {
+      const hash = await sha256Hex(pw);
+      if(mode === 'signup'){
+        const existing = await sb('GET', '/rest/v1/yl_users?handle=eq.' + encodeURIComponent(handle) + '&select=handle');
+        if(existing && existing.length){ setAuthError('이미 사용 중인 아이디예요. 다른 아이디를 써 주세요.'); return; }
+        await sb('POST', '/rest/v1/yl_users', [{ handle: handle, display_name: name, pw_hash: hash }], 'return=minimal');
+        finishLogin(handle, name);
+        toast('환영해요, ' + name + ' 님! 🎉 내 캘린더에서 열린 날을 정해 보세요');
+      } else {
+        const rows = await sb('GET', '/rest/v1/yl_users?handle=eq.' + encodeURIComponent(handle) + '&select=handle,display_name,pw_hash');
+        if(!rows || !rows.length){ setAuthError('등록되지 않은 아이디예요. 처음이면 회원가입으로 시작해 주세요.'); return; }
+        if(String(rows[0].pw_hash || '') !== hash){ setAuthError('비밀번호가 맞지 않아요.'); return; }
+        finishLogin(handle, String(rows[0].display_name || handle));
+        toast(displayName(handle) + ' 님, 다시 오셨네요 👋');
+      }
+    } catch(err){
+      console.error(err);
+      setAuthError(err && err.status === 409 ? '이미 사용 중인 아이디예요.' : '연결에 문제가 있어요. 잠시 후 다시 시도해 주세요.');
+    }
+  }
+
+  function finishLogin(handle, displayNameStr){
+    session = { handle: handle, displayName: displayNameStr };
+    saveSession();
+    ui.auth = { mode: 'login', handle: '', name: '', pw: '', error: '', busy: false };
+    resetUiForUser();
+    state = emptyState();
+    lastSig = '';
+    remoteInitDone = false;
+    entryApplied = false;
+    render(false);
+    refreshAll(false);
+  }
+
+  function doLogout(){
+    lsDel(LS_SESSION);
+    lsDel(LS_CACHE);
+    session = null;
+    state = emptyState();
+    lastSig = '';
+    remoteInitDone = false;
+    entryApplied = false;
+    syncing = false;
+    ui.auth = { mode: 'login', handle: '', name: '', pw: '', error: '', busy: false };
+    resetUiForUser();
+    render(false);
+    toast('로그아웃했어요. 다른 계정으로 로그인할 수 있어요');
+  }
+
+  /* ══════════ 동기화 (실시간 폴링) ══════════ */
+  function detectChanges(prev, next){
+    const meH = me();
+    if(!meH) return;
+    const before = {};
+    (prev.appointments || []).forEach(function(a){ before[a.id] = a.status; });
+    let msg = '';
+    (next.appointments || []).forEach(function(a){
+      if(msg) return;
+      if(a.requester === meH && before[a.id] === 'pending' && a.status === 'accepted') msg = '🎉 ' + displayName(a.addressee) + ' 님이 약속을 수락했어요! 내 약속을 확인해 보세요.';
+      else if(a.requester === meH && before[a.id] === 'pending' && a.status === 'passed') msg = '🌙 ' + displayName(a.addressee) + ' 님이 이번 신청을 정중히 패스했어요. 다른 열린 날을 골라 보세요.';
+      else if(a.addressee === meH && a.status === 'pending' && !before[a.id]) msg = '💌 ' + displayName(a.requester) + ' 님이 약속을 신청했어요!';
+    });
+    if(msg){ toast(msg); return; }
+    const prevIds = {};
+    (prev.notices || []).forEach(function(n){ prevIds[n.id] = true; });
+    const gs = myGroupCodes();
+    const freshNotices = (next.notices || []).filter(function(n){ return !prevIds[n.id] && n.author !== meH && gs.indexOf(n.groupCode) >= 0; });
+    if(freshNotices.length){
+      const g = groupById(freshNotices[freshNotices.length - 1].groupCode);
+      toast('📣 ' + (g ? g.name : '모임') + '에 새 공지가 올라왔어요!');
+    }
+  }
+
+  async function refreshAll(manual){
+    if(!session) return;
+    if(syncing) return;
+    const forHandle = session.handle;
+    syncing = true;
+    if(manual) setRefreshing(true);
+    const startedAt = Date.now();
+    try {
+      const fresh = await remoteFetchAll();
+      syncing = false;
+      if(!session || session.handle !== forHandle){ if(manual) setRefreshing(false); return; }
+      ui.syncError = false;
+      ui.lastSync = new Date();
+      if(startedAt >= lastWriteAt){
+        const sig = JSON.stringify(fresh);
+        if(sig !== lastSig){
+          const prev = state;
+          lastSig = sig;
+          state = fresh;
+          persist();
+          if(remoteInitDone) detectChanges(prev, fresh);
+          render(true);
+          if(ui.sheet) renderSheet();
+        }
+      }
+      remoteInitDone = true;
+      if(!entryApplied) applyEntryOnce();
+      setSyncText();
+      if(manual) toast('최신 상태로 맞췄어요');
+    } catch(err){
+      syncing = false;
+      if(!session || session.handle !== forHandle) return;
+      ui.syncError = true;
+      console.error(err);
+      setSyncText();
+      if(manual) toast('동기화에 실패했어요. 인터넷 연결을 확인해 주세요.');
+      else if(!remoteInitDone && !ui.errNotified){ ui.errNotified = true; toast('데이터를 불러오지 못했어요. 잠시 후 다시 시도해 주세요.'); }
+    }
+    if(manual) setRefreshing(false);
+  }
+
+  function setRefreshing(on){
+    const icon = document.getElementById('refreshIcon');
+    if(!icon) return;
+    if(on) icon.classList.add('spin'); else icon.classList.remove('spin');
+  }
+
+  let pollStarted = false;
+  function startPolling(){
+    if(pollStarted) return;
+    pollStarted = true;
+    window.setInterval(function(){
+      if(document.visibilityState === 'visible' && session) refreshAll(false);
+    }, POLL_MS);
+    document.addEventListener('visibilitychange', function(){
+      if(document.visibilityState === 'visible' && session) refreshAll(false);
+    });
+    window.addEventListener('focus', function(){ if(session) refreshAll(false); });
+    window.addEventListener('online', function(){ if(session) refreshAll(false); });
+  }
+
+  function setSyncText(){
+    const el = document.getElementById('syncText');
+    if(!el) return;
+    if(!session){ el.innerHTML = '<i class="sync-dot local"></i>아이디 하나로 5초 시작'; return; }
+    if(ui.syncError) el.innerHTML = '<i class="sync-dot err"></i>연결이 끊겼어요 · 다시 시도 중';
+    else if(!ui.lastSync) el.innerHTML = '<i class="sync-dot wait"></i>불러오는 중…';
+    else el.innerHTML = '<i class="sync-dot ok"></i>실시간 동기화 · ' + hhmmss(ui.lastSync);
+  }
+
+  /* ══════════ 진입 파라미터 (?invite= · ?group=) ══════════ */
+  function parseEntryParams(){
+    entry = { invite: null, group: null };
+    try {
+      const q = new URLSearchParams(window.location.search || '');
+      const inv = normHandle(q.get('invite') || '');
+      const grp = String(q.get('group') || '').trim().toUpperCase();
+      if(inv) entry.invite = inv;
+      if(grp) entry.group = grp;
+    } catch(e){}
+  }
+  function cleanUrl(){
+    try {
+      const b = baseUrl();
+      if(String(window.location.href).split('#')[0] !== b) window.history.replaceState(null, '', b);
+    } catch(e){}
+  }
+  function applyEntryOnce(){
+    if(entryApplied || !session) return;
+    if(!entry.invite && !entry.group){ entryApplied = true; return; }
+    entryApplied = true;
+    const meH = me();
+    const inv = entry.invite, grp = entry.group;
+    if(inv){
+      if(inv === meH) toast('내 초대 링크로 들어왔어요 🙂');
+      else if(state.users[inv]){
+        ui.friend = inv;
+        ui.tab = 2;
+        ui.months.friend = { y: TODAY.getFullYear(), m: TODAY.getMonth() };
+        rememberFriend(inv);
+        toast('@' + inv + ' ' + displayName(inv) + ' 님의 열린 날을 열었어요');
+      } else toast('초대한 아이디(@' + inv + ')를 찾을 수 없어요');
+    }
+    if(grp) joinGroupByCode(grp);
+    entry = { invite: null, group: null };
+    render(false);
+    cleanUrl();
+  }
+
+  /* ══════════ DOM & 렌더 ══════════ */
+  const screenEl = document.getElementById('screen');
+  const sheetWrap = document.getElementById('sheetWrap');
+  const sheetEl = document.getElementById('sheet');
+  const toastEl = document.getElementById('toast');
+  const modalWrap = document.getElementById('modalWrap');
+  const modalTitle = document.getElementById('modalTitle');
+  const modalBody = document.getElementById('modalBody');
+  const modalOk = document.getElementById('modalOk');
+  const modalCancel = document.getElementById('modalCancel');
+  const accWrap = document.getElementById('accWrap');
+  const accBtn = document.getElementById('accBtn');
+  const tabbar = document.getElementById('tabbar');
+
+  function renderChrome(){
+    if(session){
+      const nm = displayName(session.handle);
+      accBtn.hidden = false;
+      document.getElementById('accChipAva').textContent = avatarChar(nm);
+      document.getElementById('accChipName').textContent = nm;
+      accBtn.setAttribute('aria-label', '계정 메뉴 (지금 ' + nm + ' 님)');
+      tabbar.style.display = '';
+      const inc = incomingPending().length;
+      tabbar.innerHTML = TABS.map(function(t){
+        const on = t.n === ui.tab;
+        const badge = (t.n === 2 && inc > 0) ? '<i class="tab-badge">' + inc + '</i>' : '';
+        return '<button type="button" class="tab' + (on ? ' on' : '') + '" data-tab="' + t.n + '" role="tab" aria-selected="' + (on ? 'true' : 'false') + '">' +
+          '<span class="ti">' + t.icon + '</span>' + t.label + badge + '</button>';
+      }).join('');
+    } else {
+      accBtn.hidden = true;
+      tabbar.style.display = 'none';
+      tabbar.innerHTML = '';
+    }
+    setSyncText();
+  }
+
+  function render(keepScroll){
+    renderChrome();
+    const top = keepScroll ? screenEl.scrollTop : 0;
+    let html = '';
+    if(!session) html = renderGate();
+    else if(ui.tab === 1) html = renderMyCalendar();
+    else if(ui.tab === 2) html = renderOneOnOne();
+    else if(ui.tab === 3) html = renderGroups();
+    else if(ui.tab === 4) html = renderAppointments();
+    else html = renderProfile();
+    screenEl.innerHTML = html;
+    screenEl.scrollTop = top;
+  }
+
+  /* ── 토스트 ── */
+  let toastTimer = null;
+  function toast(msg){
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ toastEl.classList.remove('show'); }, 2600);
+  }
+
+  /* ── 모달 ── */
+  function showModal(opt){
+    modalTitle.textContent = opt.title || '';
+    modalBody.textContent = opt.body || '';
+    modalOk.textContent = opt.okText || '확인';
+    modalOk.className = opt.danger ? 'm-danger' : 'm-ok';
+    modalCancel.textContent = opt.cancelText || '돌아가기';
+    ui.modalCb = opt.onOk || null;
+    modalWrap.classList.add('open');
+  }
+  function hideModal(){
+    modalWrap.classList.remove('open');
+    ui.modalCb = null;
+  }
+  modalOk.addEventListener('click', function(){
+    const cb = ui.modalCb;
+    hideModal();
+    if(cb) cb();
+  });
+  modalCancel.addEventListener('click', hideModal);
+  modalWrap.addEventListener('click', function(ev){ if(ev.target === modalWrap) hideModal(); });
+
+  /* ── 계정 모달 ── */
+  function openAccModal(){
+    const nm = displayName(me());
+    document.getElementById('accModalBody').textContent = nm + ' (@' + me() + ')\n지금 이 계정으로 로그인돼 있어요.';
+    accWrap.classList.add('open');
+  }
+  document.getElementById('accLogoutBtn').addEventListener('click', function(){ accWrap.classList.remove('open'); doLogout(); });
+  document.getElementById('accCloseBtn').addEventListener('click', function(){ accWrap.classList.remove('open'); });
+  accWrap.addEventListener('click', function(ev){ if(ev.target === accWrap) accWrap.classList.remove('open'); });
+
+  /* ── 클립보드 ── */
+  function copyText(text){
+    function fallback(){
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+      } catch(e){}
+    }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).catch(fallback);
+    } else fallback();
+  }
+
+  /* ── 화면 위임 이벤트 ── */
+  screenEl.addEventListener('click', function(ev){
+    const el = ev.target.closest ? ev.target.closest('[data-act]') : null;
+    if(!el || el.disabled) return;
+    const act = el.getAttribute('data-act');
+    switch(act){
+      case 'auth-mode':
+        ui.auth.mode = el.getAttribute('data-mode') === 'signup' ? 'signup' : 'login';
+        ui.auth.error = '';
+        render(false);
+        break;
+      case 'auth-submit': doAuth(); break;
+      case 'goto-tab':
+        ui.tab = +el.getAttribute('data-tab') || 1;
+        render(false);
+        screenEl.scrollTop = 0;
+        break;
+      case 'prev-month': shiftMonth(-1); break;
+      case 'next-month': shiftMonth(1); break;
+      case 'pick-mine-date':
+        ui.sel.mine = el.getAttribute('data-date');
+        render(true);
+        if(typeof requestAnimationFrame === 'function'){
+          requestAnimationFrame(function(){
+            const p = document.getElementById('hostPanel');
+            if(p && p.scrollIntoView) p.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          });
+        }
+        break;
+      case 'pick-cal-date':
+        ui.sel.cal = el.getAttribute('data-date');
+        render(true);
+        break;
+      case 'pick-group-date':
+        ui.sel.group = el.getAttribute('data-date');
+        render(true);
+        break;
+      case 'cal-view':
+        ui.calView = el.getAttribute('data-view') === 'calendar' ? 'calendar' : 'list';
+        render(true);
+        break;
+      case 'toggle-past':
+        ui.pastOpen = !ui.pastOpen;
+        render(true);
+        break;
+      case 'toggle-past-notice':
+        ui.pastNoticeOpen = !ui.pastNoticeOpen;
+        render(true);
+        break;
+      case 'toggle-day': toggleDay(getSel('mine')); break;
+      case 'clear-day': clearDay(getSel('mine')); break;
+      case 'toggle-slot': toggleSlot(getSel('mine'), el.getAttribute('data-slot')); break;
+      case 'preset-toggle': presetToggle(+el.getAttribute('data-wd'), el.getAttribute('data-slot')); break;
+      case 'apply-preset': applyPreset(el.getAttribute('data-target') === 'next' ? 'next' : 'this'); break;
+      case 'open-sheet': openSheet(el.getAttribute('data-date')); break;
+      case 'open-friend':
+        if(el.getAttribute('data-handle')) openFriend(el.getAttribute('data-handle'));
+        else openFriend(ui.friendNew);
+        break;
+      case 'close-friend':
+        ui.friend = null;
+        render(true);
+        break;
+      case 'accept': acceptAppt(el.getAttribute('data-id')); break;
+      case 'pass': askPass(el.getAttribute('data-id')); break;
+      case 'cancel': askCancel(el.getAttribute('data-id')); break;
+      case 'copy':
+        copyText(el.getAttribute('data-text'));
+        toast(el.getAttribute('data-copy-msg') || '링크를 복사했어요 📋');
+        break;
+      case 'refresh-now': refreshAll(true); break;
+      case 'clear-cache': askClearCache(); break;
+      case 'logout':
+        showModal({
+          title: '로그아웃하고 다른 계정으로 갈까요?',
+          body: '이 기기에 저장된 로그인만 풀려요.\n캘린더와 약속은 그대로 남아 있어요.',
+          okText: '로그아웃', cancelText: '돌아가기', danger: false,
+          onOk: doLogout
+        });
+        break;
+      case 'goto-group':
+        openGroup(el.getAttribute('data-code'), true);
+        break;
+      case 'open-group': openGroup(el.getAttribute('data-code')); break;
+      case 'close-group':
+        ui.group = null;
+        render(false);
+        break;
+      case 'group-mode':
+        ui.groupDraft.mode = el.getAttribute('data-mode') === 'fixed' ? 'fixed' : 'normal';
+        render(true);
+        break;
+      case 'create-group': createGroup(); break;
+      case 'use-slot-for-notice':
+        useSlotForNotice(el.getAttribute('data-date'), el.getAttribute('data-slot'));
+        break;
+      case 'notice-slot': {
+        const sl = el.getAttribute('data-slot');
+        if(ui.noticeDraft.slotId === sl) return;
+        ui.noticeDraft.slotId = sl;
+        ui.noticeDraft.time = slotOf(sl).time;
+        render(true);
+        break;
+      }
+      case 'notice-time':
+        ui.noticeDraft.time = el.getAttribute('data-time');
+        render(true);
+        break;
+      case 'submit-notice': submitNotice(); break;
+      case 'rsvp': respondRsvp(el.getAttribute('data-id'), el.getAttribute('data-status')); break;
+      case 'delete-notice': askDeleteNotice(el.getAttribute('data-id')); break;
+      case 'leave-group': askLeaveGroup(el.getAttribute('data-code')); break;
+    }
+  });
+
+  screenEl.addEventListener('input', function(ev){
+    const t = ev.target;
+    if(!t || !t.id) return;
+    switch(t.id){
+      case 'auHandle': ui.auth.handle = t.value; break;
+      case 'auName': ui.auth.name = t.value; break;
+      case 'auPw': ui.auth.pw = t.value; break;
+      case 'inFriendHandle': ui.friendNew = t.value; break;
+      case 'inGroupName': ui.groupDraft.name = t.value; break;
+      case 'ntDate': ui.noticeDraft.date = t.value; break;
+      case 'ntPlace': ui.noticeDraft.place = t.value; break;
+      case 'ntMemo': ui.noticeDraft.memo = t.value; break;
+      case 'inPlace': if(ui.sheet) ui.sheet.place = t.value; break;
+      case 'inMemo': if(ui.sheet) ui.sheet.memo = t.value; break;
+    }
+  });
+
+  screenEl.addEventListener('change', function(ev){
+    if(ev.target && ev.target.matches && ev.target.matches('input[data-act="toggle-done"]')){
+      toggleDone(ev.target.getAttribute('data-id'), ev.target.checked);
+    }
+  });
+
+  /* ── 시트 이벤트 ── */
+  sheetEl.addEventListener('click', function(ev){
+    const tb = ev.target.closest ? ev.target.closest('[data-time]') : null;
+    if(tb){ sheetPickTime(tb.getAttribute('data-time')); return; }
+    const sb = ev.target.closest ? ev.target.closest('[data-slot]') : null;
+    if(sb){ if(sb.disabled) return; sheetPickSlot(sb.getAttribute('data-slot')); return; }
+    const act = ev.target.closest ? ev.target.closest('[data-sheet-act]') : null;
+    if(!act) return;
+    const a = act.getAttribute('data-sheet-act');
+    if(a === 'close') closeSheet();
+    else if(a === 'submit') submitBooking();
+  });
+  sheetEl.addEventListener('input', function(ev){
+    if(!ui.sheet) return;
+    if(ev.target.id === 'inPlace') ui.sheet.place = ev.target.value;
+    else if(ev.target.id === 'inMemo') ui.sheet.memo = ev.target.value;
+  });
+  document.getElementById('sheetBackdrop').addEventListener('click', closeSheet);
+
+  /* ── 탭 바 · 헤더 ── */
+  tabbar.addEventListener('click', function(ev){
+    const t = ev.target.closest ? ev.target.closest('.tab') : null;
+    if(!t) return;
+    const n = +t.getAttribute('data-tab');
+    if(n === ui.tab){ screenEl.scrollTo({ top: 0, behavior: 'smooth' }); return; }
+    ui.tab = n;
+    render(false);
+    screenEl.scrollTop = 0;
+  });
+  accBtn.addEventListener('click', openAccModal);
+  document.getElementById('refreshBtn').addEventListener('click', function(){ refreshAll(true); });
+
+  document.addEventListener('keydown', function(ev){
+    if(ev.key === 'Escape'){
+      if(sheetWrap.classList.contains('open')) closeSheet();
+      else if(modalWrap.classList.contains('open')) hideModal();
+      else if(accWrap.classList.contains('open')) accWrap.classList.remove('open');
+    }
+  });
+
+  /* ── 캐시 ── */
+  function askClearCache(){
+    showModal({
+      title: '이 기기 캐시만 비울까요?',
+      body: '폰에 임시로 저장해 둔 내용만 지우고\nSupabase에서 다시 불러와요. 저장된 진짜 내용은 그대로예요.',
+      okText: '비우고 새로고침', cancelText: '돌아가기', danger: false,
+      onOk: function(){
+        lsDel(LS_CACHE);
+        state = emptyState();
+        lastSig = '';
+        refreshAll(true);
+      }
+    });
+  }
+
+  /* ── 시작 ── */
+  function init(){
+    parseEntryParams();
+    session = loadSession();
+    if(session){
+      const cached = loadCache();
+      if(cached) state = cached;
+    }
+    ui.tab = 1;
+    render(false);
+    startPolling();
+    if(session) refreshAll(false);
+  }
+  init();
+})();
+</script>
+</body>
+</html>
