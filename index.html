@@ -16,28 +16,34 @@
     --gray:#A1A6AE; --gray-soft:#F0F1F3;
     --gold-soft:#FFF4D6;
   }
-  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  html,body{height:100%}
+  /* ═══ 반응형 기초: 어떤 폭(320~PC)에서도 가로 잘림·넘침이 없도록 유동 폭을 쓴다 ═══ */
+  *,*::before,*::after{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  :root{ --shell-pad:clamp(0px, 2.4vw, 20px); --app-max:430px; }
+  html{height:100%;width:100%;max-width:100%;overflow-x:hidden;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+  body{height:100%;width:100%;max-width:100%;overflow-x:hidden;margin:0;padding:0}
   [hidden]{display:none !important}
   body{
-    margin:0;overflow:hidden;
+    overflow:hidden;
     font-family:"Pretendard","Apple SD Gothic Neo","Noto Sans KR","Noto Sans CJK KR","Malgun Gothic",system-ui,sans-serif,"Apple Color Emoji","Noto Color Emoji";
     background:radial-gradient(1200px 600px at 12% 8%,#ffeadb 0%,transparent 60%),
                radial-gradient(900px 520px at 88% 92%,#dff1ee 0%,transparent 55%),#f4f1ed;
-    display:flex;align-items:center;justify-content:center;min-height:100dvh;padding:20px;
+    display:flex;align-items:center;justify-content:center;min-height:100vh;min-height:100dvh;padding:var(--shell-pad);
     color:var(--ink);letter-spacing:-.01em;
   }
   button{font:inherit;color:inherit;border:none;background:none;cursor:pointer;padding:0}
   input,textarea{font:inherit}
   .phone{
-    position:relative;width:430px;height:min(900px,calc(100dvh - 40px));
+    position:relative;width:100%;max-width:var(--app-max);min-width:0;
+    height:min(900px, calc(100dvh - var(--shell-pad) - var(--shell-pad)));
     background:#fff;border-radius:40px;overflow:hidden;
     box-shadow:0 40px 90px -24px rgba(70,45,30,.30),0 0 0 1px rgba(0,0,0,.05),0 2px 8px rgba(0,0,0,.05);
     display:flex;flex-direction:column;
   }
+  /* 모든 자식(카드·버튼·탭·시트·모달)은 자기 칸보다 넓어지지 않는다 */
+  .phone *,.phone *::before,.phone *::after{min-width:0;max-width:100%}
   @media (max-width:480px){
     body{padding:0;background:#fff}
-    .phone{width:100%;height:100dvh;border-radius:0;box-shadow:none}
+    .phone{max-width:100%;height:100vh;height:100dvh;border-radius:0;box-shadow:none}
   }
 
   /* ───────── header ───────── */
@@ -65,14 +71,14 @@
   .sync-dot.wait{background:var(--amber)}
 
   /* ───────── screen ───────── */
-  .screen{flex:1;overflow-y:auto;padding:2px 18px 30px;overscroll-behavior:contain;scrollbar-width:none}
+  .screen{flex:1;min-width:0;width:100%;max-width:100%;overflow-y:auto;overflow-x:hidden;padding:2px clamp(12px,4.2vw,18px) 30px;overscroll-behavior:contain;scrollbar-width:none}
   .screen::-webkit-scrollbar{display:none}
-  .page-title{font-size:22px;font-weight:800;letter-spacing:-.03em;margin:16px 2px 5px}
-  .page-desc{font-size:12.5px;color:var(--sub);line-height:1.55;margin:0 2px 14px}
+  .page-title{font-size:clamp(19px,5.6vw,22px);font-weight:800;letter-spacing:-.03em;margin:16px 2px 5px;overflow-wrap:anywhere}
+  .page-desc{font-size:12.5px;color:var(--sub);line-height:1.55;margin:0 2px 14px;overflow-wrap:anywhere}
   .page-desc b{color:#5A5F68;font-weight:700}
 
-  .card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:16px;margin-bottom:12px;box-shadow:0 1px 2px rgba(20,20,20,.03)}
-  .cal-card{padding:12px 10px 10px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:clamp(13px,4vw,16px);margin-bottom:12px;box-shadow:0 1px 2px rgba(20,20,20,.03);overflow-wrap:anywhere}
+  .cal-card{padding:clamp(9px,3vw,12px) clamp(6px,2.4vw,10px) clamp(8px,2.6vw,10px)}
   .ava{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-size:20px;flex:none;line-height:1}
   .ava.big{width:56px;height:56px;font-size:24px;font-weight:800}
   .bk-when{font-weight:700;color:#5A5F68}
@@ -81,14 +87,14 @@
   .tip-card b{color:var(--ink);font-weight:800}
   .tip-emoji{font-size:15px;line-height:1.3}
 
-  .stat-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
-  .stat-row.four{grid-template-columns:repeat(4,1fr);gap:6px}
-  .stat{background:var(--soft);border:1px solid var(--line);border-radius:16px;padding:10px 6px 9px;text-align:center;display:flex;flex-direction:column;gap:1px}
-  .stat b{font-size:19px;font-weight:800;letter-spacing:-.02em;line-height:1.25}
-  .stat span{font-size:11px;color:var(--sub);font-weight:600}
-  .stat-row.four .stat{padding:9px 3px 8px;border-radius:14px}
-  .stat-row.four .stat b{font-size:18px}
-  .stat-row.four .stat span{font-size:10.5px;letter-spacing:-.03em}
+  .stat-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(5px,1.7vw,8px);margin-bottom:12px}
+  .stat-row.four{grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(4px,1.4vw,6px)}
+  .stat{background:var(--soft);border:1px solid var(--line);border-radius:16px;padding:10px 4px 9px;text-align:center;display:flex;flex-direction:column;gap:1px;min-width:0}
+  .stat b{font-size:clamp(16px,5vw,19px);font-weight:800;letter-spacing:-.02em;line-height:1.25}
+  .stat span{font-size:clamp(10px,2.9vw,11px);color:var(--sub);font-weight:600;white-space:nowrap}
+  .stat-row.four .stat{padding:9px 2px 8px;border-radius:14px}
+  .stat-row.four .stat b{font-size:clamp(15px,4.6vw,18px)}
+  .stat-row.four .stat span{font-size:clamp(9px,2.7vw,10.5px);letter-spacing:-.04em}
   .stat.s-open b{color:var(--green-ink)}
   .stat.s-rest b{color:#6B7280}
   .stat.s-conf b{color:var(--accent-ink)}
@@ -108,13 +114,13 @@
   .cal-title{font-size:16px;font-weight:800;letter-spacing:-.02em}
   .nav-btn{width:32px;height:32px;border-radius:50%;background:#F4F1EC;display:grid;place-items:center;font-size:16px;line-height:1;color:#555;transition:background .15s}
   .nav-btn:active{background:#ECE8E1}
-  .week-row{display:grid;grid-template-columns:repeat(7,1fr);margin-bottom:4px}
-  .week-row span{text-align:center;font-size:11px;font-weight:700;color:#A0A4AC;padding:4px 0}
+  .week-row{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));margin-bottom:4px}
+  .week-row span{text-align:center;font-size:clamp(10px,2.9vw,11px);font-weight:700;color:#A0A4AC;padding:4px 0}
   .week-row span.sun{color:#E07A8B}
   .week-row span.sat{color:#5B8FD9}
-  .cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
-  .cal-blank{height:50px}
-  .cal-cell{position:relative;height:50px;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:transparent;color:#565B64;transition:transform .08s,background .15s,box-shadow .15s}
+  .cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:clamp(2px,.9vw,4px)}
+  .cal-blank{height:clamp(42px,12.5vw,50px);min-width:0}
+  .cal-cell{position:relative;height:clamp(42px,12.5vw,50px);min-width:0;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:transparent;color:#565B64;transition:transform .08s,background .15s,box-shadow .15s}
   .cal-cell:not(:disabled):active{transform:scale(.94)}
   .cal-cell:not(:disabled):hover{filter:brightness(.97)}
   .cal-cell .d{font-size:14px;font-weight:700;line-height:1}
@@ -153,7 +159,7 @@
   .legend .dot{width:7px;height:7px}
 
   /* ───────── host panel ───────── */
-  .host-panel{margin-top:2px;padding:15px 14px 14px;border-radius:20px;background:var(--soft);border:1px solid var(--line)}
+  .host-panel{margin-top:2px;padding:clamp(12px,3.8vw,15px) clamp(10px,3.6vw,14px) clamp(11px,3.6vw,14px);border-radius:20px;background:var(--soft);border:1px solid var(--line)}
   .hp-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
   .hp-date{display:flex;align-items:center;gap:6px}
   .hp-date b{font-size:16px;font-weight:800;letter-spacing:-.02em}
@@ -166,8 +172,8 @@
   .clear-day{width:100%;height:40px;border-radius:12px;font-weight:700;font-size:12.5px;display:flex;align-items:center;justify-content:center;gap:5px;margin-top:8px;background:transparent;color:#7C818A;border:1.5px dashed #DDD9D2;letter-spacing:-.02em;transition:background .15s}
   .clear-day:active{background:#F1EEEA}
 
-  .slot-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:13px 0 12px}
-  .slot-card{display:flex;flex-direction:column;justify-content:space-between;gap:10px;min-height:80px;padding:11px 11px 10px;border-radius:16px;border:1.5px solid var(--line);background:#fff;text-align:left;transition:border-color .15s,background .15s,transform .08s}
+  .slot-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(6px,2vw,8px);margin:13px 0 12px}
+  .slot-card{display:flex;flex-direction:column;justify-content:space-between;gap:10px;min-width:0;min-height:80px;padding:11px 11px 10px;border-radius:16px;border:1.5px solid var(--line);background:#fff;text-align:left;transition:border-color .15s,background .15s,transform .08s}
   .slot-card:not(:disabled):active{transform:scale(.97)}
   .slot-card:disabled{cursor:default}
   .sc-top{display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%}
@@ -234,13 +240,13 @@
   .card-sub{font-size:11px;font-weight:600;color:var(--sub);margin-left:4px;letter-spacing:-.02em}
   .preset-list{display:flex;flex-direction:column;gap:6px;margin:4px 0 10px}
   .preset-row{display:flex;align-items:center;gap:8px}
-  .pr-day{width:22px;flex:none;text-align:center;font-size:12.5px;font-weight:800;color:#5E636C}
+  .pr-day{width:20px;flex:none;text-align:center;font-size:12.5px;font-weight:800;color:#5E636C}
   .pr-day.sun{color:#E07A8B}
   .pr-day.sat{color:#5B8FD9}
-  .preset-chips{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;flex:1;min-width:0}
-  .pchip{height:34px;border-radius:10px;border:1.5px solid var(--line);background:#fff;font-size:11px;font-weight:700;color:#8A8F98;letter-spacing:-.03em;white-space:nowrap;overflow:hidden;transition:background .15s,border-color .15s,color .15s}
+  .preset-chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(2px,.9vw,4px);flex:1;min-width:0}
+  .pchip{height:34px;min-width:0;border-radius:10px;border:1.5px solid var(--line);background:#fff;font-size:11px;font-weight:700;color:#8A8F98;letter-spacing:-.03em;white-space:nowrap;overflow:hidden;transition:background .15s,border-color .15s,color .15s}
   .pchip.on{background:var(--green-soft);border-color:#9FDCBF;color:var(--green-ink)}
-  .preset-actions{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:2px}
+  .preset-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:2px}
   .pr-apply{height:40px;border-radius:12px;background:var(--accent-soft);color:var(--accent-ink);font-size:12.5px;font-weight:800;letter-spacing:-.02em}
   .pr-apply:active{filter:brightness(.97)}
 
@@ -257,7 +263,7 @@
   .cnt{font-style:normal;font-size:11px;font-weight:800;background:var(--accent-soft);color:var(--accent-ink);border-radius:999px;padding:2px 7px}
   .cnt-soft{background:#F0F1F3;color:#5E636C}
 
-  .bk-card{display:flex;gap:10px;padding:14px 14px 12px;border-radius:18px;border:1px solid var(--line);background:#fff;margin-bottom:8px;box-shadow:0 1px 2px rgba(20,20,20,.03)}
+  .bk-card{display:flex;gap:10px;padding:14px 14px 12px;border-radius:18px;border:1px solid var(--line);background:#fff;margin-bottom:8px;box-shadow:0 1px 2px rgba(20,20,20,.03);overflow-wrap:anywhere}
   button.bk-card{width:100%;text-align:left}
   .bk-card.is-done{background:#FBFAF8}
   .bk-card.is-muted{background:#FBFAF8}
@@ -280,10 +286,10 @@
   .btn-accent{background:var(--accent);color:#fff}
   .btn-danger-soft{background:#FDECEC;color:#BE4A4A}
 
-  .empty{padding:22px 14px;text-align:center;font-size:12.5px;color:var(--sub);background:var(--soft);border-radius:18px;border:1px dashed #E2DED7;line-height:1.65}
+  .empty{padding:clamp(16px,5vw,22px) clamp(10px,4vw,14px);text-align:center;overflow-wrap:anywhere;font-size:12.5px;color:var(--sub);background:var(--soft);border-radius:18px;border:1px dashed #E2DED7;line-height:1.65}
   .empty .big{display:block;font-size:24px;margin-bottom:6px;line-height:1.2}
   .empty b{color:#5E636C}
-  .empty.small{padding:14px;margin:12px 0}
+  .empty.small{padding:clamp(11px,3.6vw,14px);margin:12px 0}
 
   /* ───────── gate · auth ───────── */
   .gate{display:flex;flex-direction:column;align-items:center;padding:36px 4px 24px;text-align:center}
@@ -292,7 +298,7 @@
   .gate-sub{font-size:13px;color:var(--sub);line-height:1.6;margin:0 0 20px}
   .gate-sub b{color:#5A5F68;font-weight:700}
   .gate-foot{font-size:12px;color:#9A9FA8;line-height:1.6;margin-top:12px}
-  .auth-switch{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:#EFECE7;border-radius:15px;padding:4px;margin:0 0 12px;width:100%}
+  .auth-switch{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;background:#EFECE7;border-radius:15px;padding:4px;margin:0 0 12px;width:100%}
   .as-btn{height:40px;border-radius:11px;font-size:13.5px;font-weight:800;color:#7C818A;letter-spacing:-.02em;transition:background .15s,color .15s,box-shadow .15s}
   .as-btn.on{background:#fff;color:var(--ink);box-shadow:0 1px 4px rgba(30,20,20,.12)}
   .auth-card{width:100%;text-align:left;margin-bottom:12px}
@@ -307,10 +313,30 @@
   .recent-friends{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
   .rf-chip{display:inline-flex;align-items:center;gap:4px;padding:7px 10px;border-radius:999px;background:#F4F2EE;font-size:12px;font-weight:700;color:#5E636C}
   .rf-chip.on{background:var(--accent-soft);color:var(--accent-ink)}
-  .fb-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 6px 10px}
+  .fb-head{display:flex;align-items:center;justify-content:space-between;gap:6px 8px;flex-wrap:wrap;padding:4px 4px 10px}
   .fb-name{font-size:16px;font-weight:800;letter-spacing:-.02em}
   .fb-handle{font-size:11.5px;color:var(--sub);font-weight:600;margin-left:6px}
   .fb-close{width:30px;height:30px;border-radius:50%;background:#F4F1EC;color:#666;font-size:12px;display:grid;place-items:center;flex:none}
+  /* ── 내 친구 목록 ── */
+  .flist{display:flex;flex-direction:column;gap:7px}
+  .frow{display:flex;align-items:center;gap:7px;flex-wrap:wrap;padding:8px clamp(7px,2.6vw,10px);border-radius:15px;border:1px solid var(--line);background:var(--soft);min-width:0}
+  .frow.on{border-color:#F5C9AF;background:#FFF7F1}
+  .fava{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent-ink);font-size:14px;font-weight:800;line-height:1}
+  .fmain{flex:1 1 56px;min-width:0;display:flex;flex-direction:column;gap:1px}
+  .fname{font-size:14px;font-weight:800;letter-spacing:-.02em;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .fhandle{font-size:11px;font-weight:600;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .fbtns{display:flex;align-items:center;gap:clamp(3px,1.2vw,5px);flex:none;margin-left:auto}
+  .fbtn{padding:7px clamp(7px,2.4vw,10px);border-radius:10px;font-size:clamp(11px,3.2vw,12px);font-weight:800;letter-spacing:-.02em;white-space:nowrap}
+  .fbtn-view{background:var(--accent);color:#fff}
+  .fbtn-del{background:#FDECEC;color:#BE4A4A}
+  .fb-acts{display:flex;align-items:center;gap:6px;flex:none;margin-left:auto}
+  .fadd-btn{flex:none;padding:7px 10px;border-radius:10px;background:var(--gold-soft);border:1px solid #F0D48A;color:#8A5A05;font-size:11.5px;font-weight:800;letter-spacing:-.02em;white-space:nowrap}
+  .fadd-btn.on{background:var(--green-soft);border-color:#9FDCBF;color:var(--green-ink)}
+  .fadd-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 10px;padding:10px 11px;border-radius:14px;background:var(--gold-soft);border:1px dashed #EBCB79;font-size:12px;font-weight:700;color:#8A5A05;line-height:1.45}
+  .fadd-bar.done{background:var(--green-soft);border-color:#9FDCBF;color:var(--green-ink)}
+  .fadd-bar span{flex:1 1 130px;min-width:0}
+  .fadd-bar b{font-weight:800}
+  .fadd-ok{flex:none;font-size:12px;font-weight:800;color:var(--green-ink);white-space:nowrap}
 
   /* ───────── groups ───────── */
   .gr-card{align-items:center;gap:11px;margin-bottom:8px}
@@ -341,7 +367,7 @@
   .gb-use{flex:none;padding:6px 9px;border-radius:9px;background:var(--accent-soft);color:var(--accent-ink);font-size:11px;font-weight:800}
 
   /* ───────── notices ───────── */
-  .notice-card{border:1px solid var(--line);border-radius:18px;padding:14px;background:#fff;margin-bottom:9px;box-shadow:0 1px 2px rgba(20,20,20,.03)}
+  .notice-card{border:1px solid var(--line);border-radius:18px;padding:clamp(12px,3.8vw,14px);background:#fff;margin-bottom:9px;box-shadow:0 1px 2px rgba(20,20,20,.03);overflow-wrap:anywhere}
   .nt-top{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
   .nt-title{font-size:15px;font-weight:800;letter-spacing:-.02em;margin-top:7px;line-height:1.35}
   .nt-memo{margin-top:6px;font-size:12.5px;color:#5E636C;line-height:1.5;background:#F8F6F3;border-radius:10px;padding:8px 10px}
@@ -352,17 +378,17 @@
   .rc-item.rc-yes{background:var(--green-soft);color:var(--green-ink)}
   .rc-item.rc-no{background:#FDECEC;color:#BE4A4A}
   .rc-item.rc-none{background:#F0F1F3;color:#7C818A}
-  .rsvp-actions{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:9px}
+  .rsvp-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:9px}
   .rs-btn{height:42px;border-radius:13px;border:1.5px solid var(--line);background:#fff;font-size:13px;font-weight:800;color:#5E636C;letter-spacing:-.02em}
   .rs-btn.on-yes{background:var(--green);border-color:var(--green);color:#fff}
   .rs-btn.on-no{background:#D9534F;border-color:#D9534F;color:#fff}
   .rsvp-who{font-size:11.5px;color:var(--sub);line-height:1.5;margin-top:8px}
   .nt-actions{display:flex;justify-content:flex-end;margin-top:8px}
   .nt-del{padding:6px 10px;border-radius:9px;background:#FDECEC;color:#BE4A4A;font-size:11.5px;font-weight:700}
-  .notice-form{margin-top:12px;padding:14px;border-radius:18px;background:var(--soft);border:1px solid var(--line)}
+  .notice-form{margin-top:12px;padding:clamp(12px,3.8vw,14px);border-radius:18px;background:var(--soft);border:1px solid var(--line)}
   .nf-title{font-size:13.5px;font-weight:800;margin-bottom:10px}
-  .slot-select{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
-  .ss-chip{height:36px;border-radius:11px;border:1.5px solid var(--line);background:#fff;font-size:11.5px;font-weight:800;color:#7C818A;letter-spacing:-.03em;white-space:nowrap;overflow:hidden}
+  .slot-select{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(3px,1.2vw,5px)}
+  .ss-chip{height:36px;min-width:0;border-radius:11px;border:1.5px solid var(--line);background:#fff;font-size:11.5px;font-weight:800;color:#7C818A;letter-spacing:-.03em;white-space:nowrap;overflow:hidden}
   .ss-chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
   .nf-hint{font-size:11.5px;color:#A87A2A;font-weight:700;margin:0 2px 8px;line-height:1.45}
 
@@ -384,24 +410,24 @@
   .danger-zone .hint{margin-top:8px}
 
   /* ───────── tab bar ───────── */
-  .tabbar{flex:none;display:grid;grid-template-columns:repeat(5,1fr);gap:2px;border-top:1px solid var(--line);background:rgba(255,255,255,.97);padding:6px 4px calc(8px + env(safe-area-inset-bottom))}
-  .tab{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 0 5px;border-radius:14px;font-size:10.5px;font-weight:700;color:#9A9FA8;letter-spacing:-.03em;transition:background .18s,color .18s}
-  .tab .ti{font-size:18px;line-height:1;filter:grayscale(1) opacity(.55);transition:filter .18s,transform .18s}
+  .tabbar{flex:none;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(0px,.6vw,2px);width:100%;max-width:100%;border-top:1px solid var(--line);background:rgba(255,255,255,.97);padding:6px clamp(2px,1.2vw,4px) calc(8px + env(safe-area-inset-bottom))}
+  .tab{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:100%;min-width:0;padding:7px 0 5px;border-radius:14px;font-size:clamp(9px,2.7vw,10.5px);font-weight:700;line-height:1.15;color:#9A9FA8;letter-spacing:-.04em;white-space:nowrap;transition:background .18s,color .18s}
+  .tab .ti{font-size:clamp(16px,4.8vw,18px);line-height:1;filter:grayscale(1) opacity(.55);transition:filter .18s,transform .18s}
   .tab.on{color:var(--accent-ink);background:var(--accent-soft)}
   .tab.on .ti{filter:none;transform:translateY(-1px)}
-  .tab-badge{position:absolute;top:3px;right:calc(50% - 24px);min-width:16px;height:16px;border-radius:8px;background:var(--accent);color:#fff;font-size:10px;font-weight:800;font-style:normal;display:grid;place-items:center;padding:0 4px;line-height:1}
+  .tab-badge{position:absolute;top:3px;right:6px;min-width:16px;height:16px;border-radius:8px;background:var(--accent);color:#fff;font-size:10px;font-weight:800;font-style:normal;display:grid;place-items:center;padding:0 4px;line-height:1}
 
   /* ───────── bottom sheet ───────── */
   .sheet-wrap{position:absolute;inset:0;z-index:30;pointer-events:none}
   .sheet-backdrop{position:absolute;inset:0;background:rgba(25,18,20,.40);opacity:0;transition:opacity .25s}
-  .sheet{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:28px 28px 0 0;padding:8px 18px calc(18px + env(safe-area-inset-bottom));max-height:88%;overflow-y:auto;transform:translateY(105%);transition:transform .28s cubic-bezier(.2,.8,.2,1);box-shadow:0 -10px 40px rgba(0,0,0,.16);scrollbar-width:none}
+  .sheet{position:absolute;left:0;right:0;bottom:0;width:100%;max-width:100%;background:#fff;border-radius:28px 28px 0 0;padding:8px clamp(13px,4.4vw,18px) calc(18px + env(safe-area-inset-bottom));max-height:88%;overflow-y:auto;overflow-x:hidden;transform:translateY(105%);transition:transform .28s cubic-bezier(.2,.8,.2,1);box-shadow:0 -10px 40px rgba(0,0,0,.16);scrollbar-width:none}
   .sheet::-webkit-scrollbar{display:none}
   .sheet-wrap.open{pointer-events:auto}
   .sheet-wrap.open .sheet-backdrop{opacity:1}
   .sheet-wrap.open .sheet{transform:none}
   .grabber{width:40px;height:4px;border-radius:2px;background:#E3E0DB;margin:4px auto 12px}
   .sheet-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
-  .sheet-date{font-size:19px;font-weight:800;letter-spacing:-.03em}
+  .sheet-date{font-size:clamp(17px,5vw,19px);font-weight:800;letter-spacing:-.03em;overflow-wrap:anywhere}
   .sheet-sub{font-size:12.5px;color:var(--sub);margin-top:3px}
   .sheet-close{width:34px;height:34px;border-radius:50%;background:#F4F1EC;color:#666;font-size:13px;flex:none;display:grid;place-items:center}
   .sheet .slot-grid{margin-top:14px}
@@ -420,13 +446,13 @@
   .sheet-foot{font-size:11.5px;color:#A0A4AC;text-align:center;margin:10px 0 0;line-height:1.45}
 
   /* ───────── modal & toast ───────── */
-  .modal-wrap{position:absolute;inset:0;z-index:40;display:none;align-items:center;justify-content:center;padding:26px;background:rgba(25,18,20,.44)}
+  .modal-wrap{position:absolute;inset:0;z-index:40;display:none;align-items:center;justify-content:center;padding:clamp(14px,5vw,26px);background:rgba(25,18,20,.44)}
   .modal-wrap.open{display:flex}
-  .modal{width:100%;max-width:318px;background:#fff;border-radius:24px;padding:22px 20px 16px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+  .modal{width:100%;max-width:min(318px,100%);background:#fff;border-radius:24px;padding:22px 20px 16px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.25)}
   .modal h3{margin:0 0 8px;font-size:17px;font-weight:800;letter-spacing:-.02em}
   .modal p{margin:0 0 16px;font-size:13px;color:var(--sub);line-height:1.6;white-space:pre-line}
   .modal .row{display:flex;gap:8px}
-  .modal .row button{flex:1;height:46px;border-radius:14px;font-weight:700;font-size:14px}
+  .modal .row button{flex:1;min-width:0;height:46px;border-radius:14px;font-weight:700;font-size:14px}
   .m-cancel{background:#F3F1ED;color:#555B64}
   .m-ok{background:var(--accent);color:#fff}
   .m-danger{background:#D9534F;color:#fff}
@@ -437,18 +463,18 @@
   .toast.show{opacity:1;transform:translate(-50%,0)}
 
   /* ───────── 30분 칩 · 확정 리스트 ───────── */
-  .time-pick{margin:0 0 12px;padding:12px 12px 11px;border-radius:16px;background:#FFF7F1;border:1.5px solid #F6DCC6}
+  .time-pick{margin:0 0 12px;padding:12px clamp(9px,3vw,12px) 11px;border-radius:16px;background:#FFF7F1;border:1.5px solid #F6DCC6}
   .tp-head{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:9px}
   .tp-head b{font-size:13px;font-weight:800;letter-spacing:-.02em;color:var(--accent-ink)}
   .tp-head span{font-size:11px;font-weight:700;color:#B27483;white-space:nowrap}
-  .tp-chips{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
-  .tp-chip{height:38px;border-radius:11px;background:#fff;border:1.5px solid #F1DCCB;font-size:13px;font-weight:800;color:#6A4A3A;letter-spacing:-.01em;font-variant-numeric:tabular-nums;transition:border-color .15s,background .15s,color .15s,transform .08s}
+  .tp-chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(4px,1.5vw,6px)}
+  .tp-chip{height:38px;min-width:0;border-radius:11px;background:#fff;border:1.5px solid #F1DCCB;font-size:13px;font-weight:800;color:#6A4A3A;letter-spacing:-.01em;font-variant-numeric:tabular-nums;transition:border-color .15s,background .15s,color .15s,transform .08s}
   .tp-chip:active{transform:scale(.96)}
   .tp-chip.on{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 6px 14px -8px rgba(232,101,43,.65)}
   .tp-note{margin:9px 0 0;font-size:11px;color:#A87A86;line-height:1.45}
   .tp-note b{color:var(--accent-ink);font-weight:800}
 
-  .view-switch{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:#EFECE7;border-radius:15px;padding:4px;margin-bottom:12px}
+  .view-switch{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;background:#EFECE7;border-radius:15px;padding:4px;margin-bottom:12px}
   .vs-btn{height:38px;border-radius:11px;display:flex;align-items:center;justify-content:center;gap:5px;font-size:13px;font-weight:800;color:#7C818A;letter-spacing:-.02em;transition:background .15s,color .15s,box-shadow .15s}
   .vs-btn.on{background:#fff;color:var(--ink);box-shadow:0 1px 4px rgba(30,20,20,.12)}
 
@@ -677,7 +703,7 @@
   function lsGet(k){ try{ return window.localStorage.getItem(k); }catch(e){ return null; } }
   function lsSet(k, v){ try{ window.localStorage.setItem(k, v); }catch(e){} }
   function lsDel(k){ try{ window.localStorage.removeItem(k); }catch(e){} }
-  function normHandle(s){ return String(s == null ? '' : s).trim().toLowerCase(); }
+  function normHandle(s){ return String(s == null ? '' : s).trim().replace(/^@+/, '').toLowerCase(); }
 
   /* ══════════ SHA-256 (WebCrypto 우선, 없으면 순수 JS) ══════════ */
   const SHA_K = [
@@ -760,8 +786,12 @@
   }
 
   /* ══════════ 상태 ══════════ */
+  //  · users        : 모두에게 공개되는 최소 정보(표시 이름·프리셋·가입일) — friends/pw_hash 없음
+  //  · myFriends    : 내 계정의 친구 목록(내 행에서만 받아온다)
+  //  · appointments : 내가 신청자거나 받는 사람인 약속만 (상대·장소·메모는 나만)
+  //  · busy         : 다른 사람 약속의 공개 마감 마스크(날짜·시간대·상태만, 상대·장소·메모 없음)
   function emptyState(){
-    return { users: {}, availability: {}, appointments: [], groups: [], members: [], notices: [], rsvps: [] };
+    return { users: {}, availability: {}, myFriends: [], appointments: [], busy: [], groups: [], members: [], notices: [], rsvps: [] };
   }
   let state = emptyState();
   let session = null;   // { handle, displayName }
@@ -807,17 +837,28 @@
     return String(ch).toUpperCase();
   }
 
-  function persist(){ lsSet(LS_CACHE, JSON.stringify(state)); }
+  // 캐시는 로그인한 계정(handle) 것만 읽고 쓴다 — 다른 계정의 캐시가 화면에 섞이지 않는다
+  function persist(){ lsSet(LS_CACHE, JSON.stringify({ owner: me(), state: state })); }
+  function normHandleList(arr){
+    const out = [];
+    if(!Array.isArray(arr)) return out;
+    arr.forEach(function(x){ const h = normHandle(x); if(h && out.indexOf(h) < 0) out.push(h); });
+    return out;
+  }
   function loadCache(){
     const raw = lsGet(LS_CACHE);
-    if(!raw) return null;
+    if(!raw || !session) return null;
     try {
-      const s = JSON.parse(raw);
+      const wrap = JSON.parse(raw);
+      if(!wrap || typeof wrap !== 'object' || wrap.owner !== session.handle) return null;
+      const s = wrap.state;
       if(!s || typeof s !== 'object') return null;
       return {
         users: (s.users && typeof s.users === 'object') ? s.users : {},
         availability: (s.availability && typeof s.availability === 'object') ? s.availability : {},
+        myFriends: normHandleList(s.myFriends),
         appointments: Array.isArray(s.appointments) ? s.appointments : [],
+        busy: Array.isArray(s.busy) ? s.busy : [],
         groups: Array.isArray(s.groups) ? s.groups : [],
         members: Array.isArray(s.members) ? s.members : [],
         notices: Array.isArray(s.notices) ? s.notices : [],
@@ -867,6 +908,16 @@
   function dbUser(r){
     return { handle: String(r.handle), displayName: String(r.display_name || r.handle), preset: normPreset(r.preset), createdAt: r.created_at || null };
   }
+  // 공개 마감 마스크 한 줄 — 날짜·시간대·상태만 담는다(상대·장소·메모 없음)
+  function dbBusy(r){
+    return {
+      handle: String(r.handle || ''),
+      date: String(r.date || '').slice(0, 10),
+      slotId: String(r.slot_id || ''),
+      exactTime: String(r.exact_time == null ? '' : r.exact_time),
+      status: (r.status === 'pending' ? 'pending' : 'accepted')
+    };
+  }
   function dbAppt(r){
     return {
       id: String(r.id),
@@ -902,11 +953,56 @@
   }
   function dbRsvp(r){ return { noticeId: String(r.notice_id), handle: String(r.handle), status: (r.status === 'no' ? 'no' : 'yes'), respondedAt: r.responded_at || null }; }
 
+  // 다른 사람의 약속은 yl_busy_mask 뷰에서 날짜·시간대·상태만 받아온다.
+  // (뷰가 아직 없으면, 금지된 상세 컬럼은 빼고 최소 컬럼만 받아 클라이언트에서 마스크로만 바꿔 버린다)
+  async function fetchBusyMask(meH){
+    let rows = null;
+    let viaView = true;
+    try {
+      rows = await sb('GET', '/rest/v1/yl_busy_mask?select=handle,date,slot_id,exact_time,status');
+    } catch(err){
+      viaView = false;
+      console.warn('yl_busy_mask 조회 실패 — 최소 컬럼 마스크로 대체합니다.', err);
+      const raw = await sb('GET', '/rest/v1/yl_appointments?or=(status.eq.accepted,status.eq.pending)&select=addressee,requester,date,slot_id,exact_time,status');
+      const mask = [];
+      (raw || []).forEach(function(r){
+        if(r.status === 'accepted'){
+          mask.push({ handle: r.requester, date: r.date, slot_id: r.slot_id, exact_time: r.exact_time, status: 'accepted' });
+          mask.push({ handle: r.addressee, date: r.date, slot_id: r.slot_id, exact_time: r.exact_time, status: 'accepted' });
+        } else if(r.status === 'pending'){
+          mask.push({ handle: r.addressee, date: r.date, slot_id: r.slot_id, exact_time: r.exact_time, status: 'pending' });
+        }
+      });
+      rows = mask;
+    }
+    const out = [];
+    const seen = {};
+    (rows || []).forEach(function(r){
+      if(!r || !r.handle) return;
+      const b = dbBusy(r);
+      if(!b.handle || !b.date || !b.slotId) return;
+      if(r.handle === meH) return;                       // 내 약속은 상세 목록(state.appointments)에 있다
+      const key = b.handle + '|' + b.date + '|' + b.slotId + '|' + b.status;
+      if(seen[key]) return;
+      seen[key] = true;
+      out.push(b);
+    });
+    return out;
+  }
+
   async function remoteFetchAll(){
+    const meH = me();
+    const enc = encodeURIComponent(meH);
     const results = await Promise.all([
+      // 1) 모두에게 공개되는 사용자 정보 — friends·pw_hash는 요청하지 않는다
       sb('GET', '/rest/v1/yl_users?select=handle,display_name,preset,created_at'),
+      // 2) 내 친구 목록 — 내 행에서만
+      sb('GET', '/rest/v1/yl_users?handle=eq.' + enc + '&select=handle,friends'),
       sb('GET', '/rest/v1/yl_availability?select=handle,date,is_open,slots'),
-      sb('GET', '/rest/v1/yl_appointments?select=id,requester,addressee,date,slot_id,exact_time,place,memo,status,done,created_at,responded_at&order=created_at.asc'),
+      // 3) 내 약속 전체(상세 포함) — 신청자 또는 받는 사람이 나인 행만
+      sb('GET', '/rest/v1/yl_appointments?or=(requester.eq.' + enc + ',addressee.eq.' + enc + ')&select=id,requester,addressee,date,slot_id,exact_time,place,memo,status,done,created_at,responded_at&order=created_at.asc'),
+      // 4) 다른 사람의 마감 마스크 (공개 최소 정보)
+      fetchBusyMask(meH),
       sb('GET', '/rest/v1/yl_groups?select=code,name,mode,owner,created_at'),
       sb('GET', '/rest/v1/yl_group_members?select=group_code,handle,joined_at'),
       sb('GET', '/rest/v1/yl_group_notices?select=id,group_code,author,date,slot_id,exact_time,place,memo,created_at&order=created_at.asc'),
@@ -914,17 +1010,25 @@
     ]);
     const fresh = emptyState();
     (results[0] || []).forEach(function(r){ if(r && r.handle) fresh.users[String(r.handle)] = dbUser(r); });
-    (results[1] || []).forEach(function(r){
+    const mine = (results[1] && results[1][0]) || null;
+    fresh.myFriends = normHandleList(mine && mine.friends != null ? mine.friends : []).filter(function(h){ return h !== meH; });
+    (results[2] || []).forEach(function(r){
       if(!r || !r.handle || !r.date) return;
       const h = String(r.handle), d = String(r.date).slice(0, 10);
       if(!fresh.availability[h]) fresh.availability[h] = {};
       fresh.availability[h][d] = { open: !!r.is_open, slots: normSlots(r.slots) };
     });
-    (results[2] || []).forEach(function(r){ if(r && r.id) fresh.appointments.push(dbAppt(r)); });
-    (results[3] || []).forEach(function(r){ if(r && r.code) fresh.groups.push(dbGroup(r)); });
-    (results[4] || []).forEach(function(r){ if(r && r.group_code && r.handle) fresh.members.push(dbMember(r)); });
-    (results[5] || []).forEach(function(r){ if(r && r.id) fresh.notices.push(dbNotice(r)); });
-    (results[6] || []).forEach(function(r){ if(r && r.notice_id && r.handle) fresh.rsvps.push(dbRsvp(r)); });
+    (results[3] || []).forEach(function(r){
+      if(!r || !r.id) return;
+      const a = dbAppt(r);
+      if(a.requester !== meH && a.addressee !== meH) return;   // 내 것이 아닌 약속은 상세를 보관하지 않는다
+      fresh.appointments.push(a);
+    });
+    fresh.busy = Array.isArray(results[4]) ? results[4] : [];
+    (results[5] || []).forEach(function(r){ if(r && r.code) fresh.groups.push(dbGroup(r)); });
+    (results[6] || []).forEach(function(r){ if(r && r.group_code && r.handle) fresh.members.push(dbMember(r)); });
+    (results[7] || []).forEach(function(r){ if(r && r.id) fresh.notices.push(dbNotice(r)); });
+    (results[8] || []).forEach(function(r){ if(r && r.notice_id && r.handle) fresh.rsvps.push(dbRsvp(r)); });
     return fresh;
   }
 
@@ -951,6 +1055,9 @@
   }
   async function remotePatchUserPreset(handle, preset){
     await sb('PATCH', '/rest/v1/yl_users?handle=eq.' + encodeURIComponent(handle), { preset: preset }, 'return=minimal');
+  }
+  async function remotePatchUserFriends(handle, friends){
+    await sb('PATCH', '/rest/v1/yl_users?handle=eq.' + encodeURIComponent(handle), { friends: friends }, 'return=minimal');
   }
   async function remoteInsertGroup(row){
     const rows = await sb('POST', '/rest/v1/yl_groups', [row], 'return=representation');
@@ -1083,6 +1190,7 @@
   /* ── 바쁜 시간(이중 약속 마감) 판정: 확정된 1:1 약속 + 참석으로 응답한 모임 공지 ── */
   function busySlot(handle, date, slotId, opts){
     opts = opts || {};
+    // 1) 내 약속(상세 포함: 상대·시간·장소) — 나와 상대방 쪽 칸
     for(let i = 0; i < state.appointments.length; i++){
       const a = state.appointments[i];
       if(opts.exceptApptId && a.id === opts.exceptApptId) continue;
@@ -1090,6 +1198,15 @@
       if(a.requester === handle || a.addressee === handle){
         const other = a.requester === handle ? a.addressee : a.requester;
         return { kind: 'appt', appt: a, name: other, exact: apptTime(a), done: !!a.done, short: displayName(other), label: displayName(other) + ' 님과의 약속' };
+      }
+    }
+    // 2) 다른 사람의 약속은 공개 마감 마스크(날짜·시간대만)로만 판단한다 — 누구와·어디서·무슨 메모인지는 모른다
+    for(let k = 0; k < state.busy.length; k++){
+      const b = state.busy[k];
+      if(opts.exceptApptId && b.apptId && b.apptId === opts.exceptApptId) continue;
+      if(b.status !== 'accepted' || b.date !== date || b.slotId !== slotId) continue;
+      if(b.handle === handle){
+        return { kind: 'appt', appt: null, mask: true, name: '', exact: b.exactTime || slotOf(slotId).time || '', done: false, short: '', label: '약속 있음' };
       }
     }
     for(let j = 0; j < state.notices.length; j++){
@@ -1190,6 +1307,62 @@
       const next = [h].concat(Array.isArray(arr) ? arr.filter(function(x){ return x !== h; }) : []).slice(0, 8);
       lsSet(LS_FRIENDS, JSON.stringify(next));
     } catch(e){}
+  }
+
+  /* ══════════ 내 친구 목록 (계정별 · Supabase yl_users.friends) ══════════ */
+  function myFriends(){
+    const meH = me();
+    return normHandleList(state.myFriends).filter(function(h){ return h !== meH; });
+  }
+  function isFriend(h){ return myFriends().indexOf(normHandle(h)) >= 0; }
+
+  // 낙관적 업데이트 → 실패하면 이전 목록으로 복구 + 토스트
+  function saveFriends(next, prev, okMsg, failMsg, afterOk){
+    state.myFriends = normHandleList(next);
+    lastWriteAt = Date.now();
+    persist();
+    render(true);
+    return remotePatchUserFriends(me(), state.myFriends).then(function(){
+      lastWriteAt = Date.now();
+      persist();
+      if(okMsg) toast(okMsg);
+      if(afterOk) afterOk();
+      return true;
+    }).catch(function(err){
+      console.error(err);
+      state.myFriends = prev;
+      persist();
+      render(true);
+      toast(failMsg || '친구 목록을 저장하지 못했어요. 연결을 확인하고 다시 시도해 주세요.');
+      return false;
+    });
+  }
+
+  function addFriend(raw){
+    if(!session) return Promise.resolve(false);
+    const h = normHandle(raw);
+    if(!h) return Promise.resolve(false);
+    if(h === me()){ toast('내 아이디는 친구로 추가할 수 없어요'); return Promise.resolve(false); }
+    if(!state.users[h]){ toast('@' + h + ' 아이디를 찾을 수 없어요'); return Promise.resolve(false); }
+    if(isFriend(h)){ toast('이미 내 친구 목록에 있어요 ✓'); return Promise.resolve(false); }
+    const prev = myFriends();
+    const next = prev.concat([h]);
+    return saveFriends(next, prev, '⭐ ' + displayName(h) + ' 님을 내 친구 목록에 추가했어요', '친구 목록에 추가하지 못했어요. 연결을 확인하고 다시 시도해 주세요.');
+  }
+
+  function removeFriend(raw){
+    if(!session) return Promise.resolve(false);
+    const h = normHandle(raw);
+    if(!isFriend(h)) return Promise.resolve(false);
+    const prev = myFriends();
+    const next = prev.filter(function(x){ return x !== h; });
+    return saveFriends(next, prev, displayName(h) + ' 님을 친구 목록에서 뺐어요', '친구 목록에서 빼지 못했어요. 연결을 확인하고 다시 시도해 주세요.');
+  }
+
+  function toggleFriend(raw){
+    const h = normHandle(raw);
+    if(isFriend(h)) return removeFriend(h);
+    return addFriend(h);
   }
 
   /* ══════════ 달 · 선택 날짜 ══════════ */
@@ -1489,12 +1662,13 @@
       return a.requester === meH && a.addressee === friend && a.date === date && a.slotId === slotId && a.status === 'pending';
     });
     if(pendOut) return { st: 'pending', badge: '승인 대기', dis: true, sub: '보낸 신청 있음' };
-    let pendIn = null;
-    for(let i = 0; i < state.appointments.length; i++){
-      const a = state.appointments[i];
-      if(a.addressee === friend && a.date === date && a.slotId === slotId && a.status === 'pending'){ pendIn = a; break; }
+    // 다른 사람이 이 친구에게 보낸 승인 대기 신청 — 마스크로 '누군가 신청해 두었다'만 안다(신청자 이름은 비공개)
+    let pendIn = false;
+    for(let i = 0; i < state.busy.length; i++){
+      const b = state.busy[i];
+      if(b.handle === friend && b.status === 'pending' && b.date === date && b.slotId === slotId){ pendIn = true; break; }
     }
-    if(pendIn) return { st: 'pending', badge: '승인 대기', dis: true, sub: displayName(pendIn.requester) + ' 신청' };
+    if(pendIn) return { st: 'pending', badge: '승인 대기', dis: true, sub: '다른 신청 대기 중' };
     const e = availOf(friend)[date];
     if(e && e.open && e.slots && e.slots[slotId]) return { st: 'open', badge: '열림', dis: false, sub: '기본 ' + slotOf(slotId).time };
     return { st: 'personal', badge: '닫힘', dis: true, sub: '기본 ' + slotOf(slotId).time };
@@ -1506,6 +1680,37 @@
     return '<div class="recent-friends" aria-label="최근 친구">' + list.map(function(h){
       return '<button type="button" class="rf-chip' + (ui.friend === h ? ' on' : '') + '" data-act="open-friend" data-handle="' + esc(h) + '">' + esc(displayName(h)) + ' <span>@' + esc(h) + '</span></button>';
     }).join('') + '</div>';
+  }
+
+  function friendsListHTML(){
+    const list = myFriends();
+    let rows = '';
+    if(!list.length){
+      rows = '<div class="empty small"><span class="big">👥</span><b>아직 저장한 친구가 없어요.</b><br>아래에서 친구 <b>아이디로 찾거나</b>, 초대 링크로 들어온 친구를 <b>⭐ 친구 목록에 추가</b>해 보세요.</div>';
+    } else {
+      rows = '<div class="flist">' + list.map(function(h){
+        const nm = displayName(h);
+        const on = ui.friend === h;
+        return '<div class="frow' + (on ? ' on' : '') + '" data-friend="' + esc(h) + '">' +
+          '<span class="fava" aria-hidden="true">' + esc(avatarChar(nm)) + '</span>' +
+          '<div class="fmain"><b class="fname">' + esc(nm) + '</b><span class="fhandle">@' + esc(h) + '</span></div>' +
+          '<div class="fbtns">' +
+            '<button type="button" class="fbtn fbtn-view" data-act="open-friend" data-handle="' + esc(h) + '">일정 보기</button>' +
+            '<button type="button" class="fbtn fbtn-del" data-act="friend-remove" data-handle="' + esc(h) + '" aria-label="' + esc(nm) + ' 친구 목록에서 삭제">삭제</button>' +
+          '</div></div>';
+      }).join('') + '</div>';
+    }
+    return '<div class="sec-title" id="friendsTitle">👥 내 친구 목록<i class="cnt">' + list.length + '</i></div>' +
+      '<div class="card" id="friendsCard">' + rows + '</div>';
+  }
+
+  function friendAddBarHTML(handle){
+    const isF = isFriend(handle);
+    if(isF){
+      return '<div class="fadd-bar done"><span><b>✓ 친구</b> — 내 친구 목록에 저장돼 있어요.</span></div>';
+    }
+    return '<div class="fadd-bar"><span>이 친구를 <b>내 친구 목록</b>에 저장해 두면 다음부터 한 번에 열려요.</span>' +
+      '<button type="button" class="fadd-btn" data-act="friend-add" data-handle="' + esc(handle) + '">⭐ 친구 목록에 추가</button></div>';
   }
 
   function renderOneOnOne(){
@@ -1521,12 +1726,15 @@
         inc.map(function(a){ return apptCard(a, 'in'); }).join('');
     }
 
+    // ★ 핵심 UI: 내 친구 목록 (계정별로 저장 · 다른 사람에게는 보이지 않는다)
+    html += friendsListHTML();
+
     html += '<div class="card">' +
       '<div class="card-title">🔗 내 초대 링크</div>' +
       '<div class="linkbox"><span id="inviteLink">' + esc(inviteUrl(me())) + '</span><button type="button" class="btn-copy" data-act="copy" data-text="' + esc(inviteUrl(me())) + '" data-copy-msg="초대 링크를 복사했어요 📋">복사</button></div>' +
       '<p class="hint">카톡으로 보내면, 친구가 이 링크를 열고 내 열린 날을 보고 바로 약속을 신청할 수 있어요.</p>' +
-      '<div class="friend-form">' +
-        '<input id="inFriendHandle" type="text" autocapitalize="off" autocomplete="off" maxlength="20" placeholder="친구 아이디를 입력해 달력 열기" value="' + esc(ui.friendNew) + '" aria-label="친구 아이디">' +
+      '<div class="friend-form" role="search">' +
+        '<input id="inFriendHandle" type="text" autocapitalize="off" autocomplete="off" maxlength="20" placeholder="친구 아이디 입력 (예: minsu · @minsu)" value="' + esc(ui.friendNew) + '" aria-label="친구 아이디">' +
         '<button type="button" class="btn-open" data-act="open-friend">열기</button>' +
       '</div>' +
       recentFriendsHTML() +
@@ -1535,9 +1743,14 @@
     if(friend){
       const fmd = monthOf('friend');
       const fname = displayName(friend);
+      const isF = isFriend(friend);
       html += '<div class="card cal-card" id="friendCalCard">' +
         '<div class="fb-head"><div><b class="fb-name">' + esc(fname) + ' 님의 열린 날</b><span class="fb-handle">@' + esc(friend) + '</span></div>' +
-        '<button type="button" class="fb-close" data-act="close-friend" aria-label="친구 달력 닫기">✕</button></div>' +
+        '<div class="fb-acts">' +
+          '<button type="button" class="fadd-btn' + (isF ? ' on' : '') + '" data-act="friend-toggle" data-handle="' + esc(friend) + '" aria-pressed="' + (isF ? 'true' : 'false') + '">' + (isF ? '✓ 내 친구' : '⭐ 친구 추가') + '</button>' +
+          '<button type="button" class="fb-close" data-act="close-friend" aria-label="친구 달력 닫기">✕</button>' +
+        '</div></div>' +
+        friendAddBarHTML(friend) +
         calendarHTML(fmd.y, fmd.m, 'friend') +
         '<div class="legend">' +
           '<span class="lg"><i class="dot open"></i>열린 날</span>' +
@@ -1978,6 +2191,10 @@
         '<div class="card-title">🔗 내 초대 링크</div>' +
         '<div class="linkbox"><span>' + esc(inviteUrl(meH)) + '</span><button type="button" class="btn-copy" data-act="copy" data-text="' + esc(inviteUrl(meH)) + '" data-copy-msg="초대 링크를 복사했어요 📋">복사</button></div>' +
         '<p class="hint">친구가 이 링크를 열면 내 열린 날을 보고 1:1 약속을 신청할 수 있어요.</p>' +
+      '</div>' +
+      '<div class="card">' +
+        '<div class="card-title">🔒 내 정보 보호</div>' +
+        '<p class="hint">다른 사람에게는 <b>열린 날 · 쉬는 날 · 약속 있음(마감)</b>과 표시 이름·아이디만 보여요. 내 <b>친구 목록(' + myFriends().length + '명)</b>과 약속의 상대·장소·메모는 이 계정으로 로그인한 나에게만 보여요.</p>' +
       '</div>' +
       '<div class="card">' +
         '<div class="card-title">🔄 동기화 상태</div>' +
@@ -2788,6 +3005,8 @@
   function finishLogin(handle, displayNameStr){
     session = { handle: handle, displayName: displayNameStr };
     saveSession();
+    lsDel(LS_CACHE);       // 다른 계정의 캐시·최근 친구가 섞이지 않게 비운다
+    lsDel(LS_FRIENDS);
     ui.auth = { mode: 'login', handle: '', name: '', pw: '', error: '', busy: false };
     resetUiForUser();
     state = emptyState();
@@ -2801,6 +3020,7 @@
   function doLogout(){
     lsDel(LS_SESSION);
     lsDel(LS_CACHE);
+    lsDel(LS_FRIENDS);
     session = null;
     state = emptyState();
     lastSig = '';
@@ -2937,7 +3157,7 @@
         ui.tab = 2;
         ui.months.friend = { y: TODAY.getFullYear(), m: TODAY.getMonth() };
         rememberFriend(inv);
-        toast('@' + inv + ' ' + displayName(inv) + ' 님의 열린 날을 열었어요');
+        toast('@' + inv + ' ' + displayName(inv) + ' 님의 열린 날을 열었어요' + (isFriend(inv) ? '' : ' · ⭐ 친구 목록에 추가해 보세요'));
       } else toast('초대한 아이디(@' + inv + ')를 찾을 수 없어요');
     }
     if(grp) joinGroupByCode(grp);
@@ -3121,6 +3341,9 @@
         ui.friend = null;
         render(true);
         break;
+      case 'friend-add': addFriend(el.getAttribute('data-handle')); break;
+      case 'friend-remove': removeFriend(el.getAttribute('data-handle')); break;
+      case 'friend-toggle': toggleFriend(el.getAttribute('data-handle')); break;
       case 'accept': acceptAppt(el.getAttribute('data-id')); break;
       case 'pass': askPass(el.getAttribute('data-id')); break;
       case 'cancel': askCancel(el.getAttribute('data-id')); break;
